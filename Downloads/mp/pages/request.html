@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Request Blood — LifeSave Optimizer</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🚑</text></svg>" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles/main.css" />
+  <style>
+    body { background: var(--bg); }
+
+    /* ── Page layout ── */
+    .page-wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: var(--gap-xl) var(--gap-lg);
+    }
+
+    /* ── Back nav ── */
+    .back-nav {
+      display: flex;
+      align-items: center;
+      gap: var(--gap-md);
+      margin-bottom: var(--gap-xl);
+    }
+
+    .back-nav a {
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .back-nav a:hover { color: var(--red); }
+
+    /* ── Page header ── */
+    .req-header {
+      margin-bottom: var(--gap-xl);
+    }
+
+    .req-header h1 {
+      font-size: 1.8rem;
+      margin-bottom: 6px;
+    }
+
+    .req-header p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* ── Two column form layout ── */
+    .form-layout {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: var(--gap-lg);
+      align-items: start;
+    }
+
+    /* ── Form card ── */
+    .form-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: var(--gap-xl);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .form-section {
+      margin-bottom: var(--gap-xl);
+      padding-bottom: var(--gap-xl);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .form-section:last-of-type {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .form-section-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--red);
+      margin-bottom: var(--gap-md);
+      display: flex;
+      align-items: center;
+      gap: var(--gap-sm);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--gap-md);
+    }
+
+    .span-2 { grid-column: 1 / -1; }
+
+    /* ── Blood group selector ── */
+    .blood-group-selector {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--gap-sm);
+    }
+
+    .bg-option {
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--ink-light);
+    }
+
+    .bg-option:hover   { border-color: var(--red); color: var(--red); }
+    .bg-option.selected {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+    }
+
+    /* ── Urgency selector ── */
+    .urgency-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--gap-sm);
+    }
+
+    .urg-option {
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: var(--gap-md);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+
+    .urg-option .urg-icon  { font-size: 1.4rem; margin-bottom: 4px; }
+    .urg-option .urg-label { font-size: 0.82rem; font-weight: 700; }
+    .urg-option .urg-desc  { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    .urg-option:hover { border-color: var(--red); }
+
+    .urg-option.selected-critical {
+      border-color: var(--red);
+      background: var(--red-light);
+    }
+    .urg-option.selected-critical .urg-label { color: var(--red); }
+
+    .urg-option.selected-urgent {
+      border-color: var(--orange);
+      background: var(--orange-light);
+    }
+    .urg-option.selected-urgent .urg-label { color: var(--orange); }
+
+    .urg-option.selected-routine {
+      border-color: var(--green);
+      background: var(--green-light);
+    }
+    .urg-option.selected-routine .urg-label { color: var(--green); }
+
+    /* ── LIVE PRIORITY SCORE PANEL ── */
+    .priority-panel {
+      display: none;
+      margin-top: var(--gap-md);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      border: 2px solid var(--border);
+      transition: all 0.3s ease;
+    }
+    .priority-panel.show { display: flex; align-items: center; gap: 16px; }
+    .priority-panel.critical { border-color: var(--red);    background: var(--red-light); }
+    .priority-panel.urgent   { border-color: var(--orange);  background: var(--orange-light); }
+    .priority-panel.routine  { border-color: var(--green);   background: var(--green-light); }
+
+    .ps-circle {
+      width: 62px; height: 62px; border-radius: 50%; flex-shrink: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border: 3px solid currentColor; background: #fff;
+      transition: all 0.3s ease;
+    }
+    .critical .ps-circle { color: var(--red); }
+    .urgent   .ps-circle { color: var(--orange); }
+    .routine  .ps-circle { color: var(--green); }
+    .ps-circle .ps-num   { font-weight: 800; font-size: 1rem; line-height: 1; }
+    .ps-circle .ps-pts   { font-size: 0.55rem; font-weight: 600; color: var(--muted); margin-top: 1px; }
+
+    .ps-body { flex: 1; }
+    .ps-title { font-weight: 700; font-size: 0.92rem; margin-bottom: 3px; }
+    .ps-desc  { font-size: 0.78rem; color: var(--ink-light); line-height: 1.5; margin-bottom: 8px; }
+    .ps-bar-track {
+      width: 100%; height: 6px; background: rgba(0,0,0,0.1);
+      border-radius: 4px; overflow: hidden;
+    }
+    .ps-bar-fill {
+      height: 100%; border-radius: 4px; transition: width 0.5s ease;
+    }
+    .critical .ps-bar-fill { background: var(--red); }
+    .urgent   .ps-bar-fill { background: var(--orange); }
+    .routine  .ps-bar-fill { background: var(--green); }
+
+    /* ── Compatibility hint box ── */
+    .compat-hint {
+      background: var(--blue-light);
+      border: 1px solid var(--blue-border);
+      border-radius: var(--radius-md);
+      padding: var(--gap-md);
+      font-size: 0.82rem;
+      color: var(--blue);
+      margin-top: var(--gap-md);
+      display: none;
+    }
+
+    /* ── Sidebar info ── */
+    .info-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-md);
+      position: sticky;
+      top: var(--gap-lg);
+    }
+
+    .info-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--gap-lg);
+    }
+
+    .info-card-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin-bottom: var(--gap-md);
+    }
+
+    .info-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--gap-sm);
+      margin-bottom: var(--gap-md);
+      font-size: 0.85rem;
+    }
+    .info-item:last-child { margin-bottom: 0; }
+
+    .info-item .info-icon {
+      font-size: 1rem;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .info-item p { color: var(--ink-light); margin: 0; line-height: 1.5; }
+
+    /* ── Submit button area ── */
+    .submit-area {
+      margin-top: var(--gap-xl);
+      padding-top: var(--gap-lg);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: var(--gap-md);
+      align-items: center;
+    }
+
+    /* ── Success screen ── */
+    .success-screen {
+      display: none;
+      text-align: center;
+      padding: var(--gap-xl) var(--gap-lg);
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .success-screen.show { display: block; }
+
+    .success-icon {
+      font-size: 3.5rem;
+      margin-bottom: var(--gap-md);
+      animation: pop 0.4s ease;
+    }
+
+    @keyframes pop {
+      0%   { transform: scale(0.6); opacity: 0; }
+      80%  { transform: scale(1.12); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .request-id-box {
+      display: inline-block;
+      background: var(--red-light);
+      color: var(--red);
+      border: 1px solid var(--red-border);
+      border-radius: var(--radius-md);
+      padding: 8px 20px;
+      font-weight: 700;
+      font-size: 1rem;
+      margin: var(--gap-md) 0;
+      letter-spacing: 2px;
+    }
+
+    .next-steps {
+      text-align: left;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: var(--gap-md) var(--gap-lg);
+      margin: var(--gap-lg) 0;
+      font-size: 0.88rem;
+    }
+
+    .next-steps p { margin-bottom: 6px; color: var(--ink-light); }
+    .next-steps p:last-child { margin-bottom: 0; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .form-layout { grid-template-columns: 1fr; }
+      .info-sidebar { position: static; }
+      .form-grid  { grid-template-columns: 1fr; }
+      .blood-group-selector { grid-template-columns: repeat(4, 1fr); }
+      .urgency-selector { grid-template-columns: 1fr; }
+      .page-wrap { padding: var(--gap-lg); }
+    }
+
+    @media (max-width: 480px) {
+      .blood-group-selector { grid-template-columns: repeat(4, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── NAVBAR ────────────────────────────────────────────── -->
+  <nav class="navbar">
+    <a href="../index.html" class="navbar-brand">
+      <div class="brand-icon">🩸</div>
+      Life<span>Save</span>
+    </a>
+    <div class="navbar-right">
+      <span id="userChip" class="user-chip" style="display:none;"></span>
+      <a href="../index.html" id="loginLink" class="btn btn-outline btn-sm">Login</a>
+      <button id="logoutBtn" class="btn btn-ghost btn-sm" style="display:none;">Logout</button>
+    </div>
+  </nav>
+
+  <div class="page-wrap">
+
+    <!-- Back nav -->
+    <div class="back-nav">
+      <a href="../index.html">← Back to Home</a>
+    </div>
+
+    <!-- Page header -->
+    <div class="req-header">
+      <h1>🚑 Request Blood</h1>
+      <p>Fill in the details below. Critical and urgent requests are prioritized automatically.</p>
+    </div>
+
+    <!-- ══ FORM + SIDEBAR ══ -->
+    <div class="form-layout" id="formLayout">
+
+      <!-- Main form -->
+      <div class="form-card" id="requestFormCard">
+
+        <!-- Section 1: Patient -->
+        <div class="form-section">
+          <div class="form-section-title">👤 Patient Details</div>
+          <div class="form-grid">
+            <div class="form-group span-2">
+              <label class="form-label">Patient Name *</label>
+              <input type="text" id="patientName" class="form-input" placeholder="e.g. Ravi Kumar" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Patient Age</label>
+              <input type="number" id="patientAge" class="form-input" placeholder="35" min="0" max="120" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Patient Gender</label>
+              <select id="patientGender" class="form-select">
+                <option value="">Select</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group span-2">
+              <label class="form-label">Medical Condition / Reason *</label>
+              <input type="text" id="medicalReason" class="form-input"
+                placeholder="e.g. Road accident, Surgery, Dengue" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Blood requirement -->
+        <div class="form-section">
+          <div class="form-section-title">🩸 Blood Requirement</div>
+
+          <div class="form-label" style="margin-bottom:var(--gap-sm);">Blood Group Required *</div>
+          <div class="blood-group-selector" id="bgSelector">
+            <div class="bg-option" data-group="A+"  onclick="selectBloodGroup(this)">A+</div>
+            <div class="bg-option" data-group="A-"  onclick="selectBloodGroup(this)">A-</div>
+            <div class="bg-option" data-group="B+"  onclick="selectBloodGroup(this)">B+</div>
+            <div class="bg-option" data-group="B-"  onclick="selectBloodGroup(this)">B-</div>
+            <div class="bg-option" data-group="O+"  onclick="selectBloodGroup(this)">O+</div>
+            <div class="bg-option" data-group="O-"  onclick="selectBloodGroup(this)">O-</div>
+            <div class="bg-option" data-group="AB+" onclick="selectBloodGroup(this)">AB+</div>
+            <div class="bg-option" data-group="AB-" onclick="selectBloodGroup(this)">AB-</div>
+          </div>
+
+          <!-- Compatibility hint shown after selecting blood group -->
+          <div class="compat-hint" id="compatHint"></div>
+
+          <div class="form-grid" style="margin-top:var(--gap-md);">
+            <div class="form-group">
+              <label class="form-label">Units Required *</label>
+              <input type="number" id="unitsRequired" class="form-input"
+                value="1" min="1" max="20" placeholder="1" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Component Type *</label>
+              <select id="bloodComponent" class="form-select">
+                <option value="">Select Component</option>
+                <option value="Whole Blood">Whole Blood</option>
+                <option value="Packed RBC">Packed RBC</option>
+                <option value="Platelets">Platelets</option>
+                <option value="Plasma">Plasma</option>
+                <option value="Cryoprecipitate">Cryoprecipitate</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Required By Date</label>
+              <input type="date" id="requiredBy" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Required By Time</label>
+              <input type="time" id="requiredByTime" class="form-input" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Urgency -->
+        <div class="form-section">
+          <div class="form-section-title">⚡ Urgency Level *</div>
+          <div class="urgency-selector">
+            <div class="urg-option" data-urgency="critical" onclick="selectUrgency(this)">
+              <div class="urg-icon">🔴</div>
+              <div class="urg-label">Critical</div>
+              <div class="urg-desc">Life threatening — needed within hours</div>
+            </div>
+            <div class="urg-option" data-urgency="urgent" onclick="selectUrgency(this)">
+              <div class="urg-icon">🟠</div>
+              <div class="urg-label">Urgent</div>
+              <div class="urg-desc">Needed within 24 hours</div>
+            </div>
+            <div class="urg-option" data-urgency="routine" onclick="selectUrgency(this)">
+              <div class="urg-icon">🟢</div>
+              <div class="urg-label">Routine</div>
+              <div class="urg-desc">Scheduled surgery or treatment</div>
+            </div>
+          </div>
+          <!-- Live Priority Score — shown after urgency is selected -->
+          <div class="priority-panel" id="priorityPanel">
+            <div class="ps-circle">
+              <span class="ps-num"  id="psNum">—</span>
+              <span class="ps-pts">pts</span>
+            </div>
+            <div class="ps-body">
+              <div class="ps-title" id="psTitle">Select an urgency level above</div>
+              <div class="ps-desc"  id="psDesc">Your request will be ranked based on urgency and age.</div>
+              <div class="ps-bar-track">
+                <div class="ps-bar-fill" id="psBarFill" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 4: Hospital -->
+        <div class="form-section">
+          <div class="form-section-title">🏥 Hospital Details</div>
+          <div class="form-grid">
+            <div class="form-group span-2">
+              <label class="form-label">Hospital Name *</label>
+              <input type="text" id="hospitalName" class="form-input"
+                placeholder="e.g. Apollo Hospitals, Hyderabad" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Department *</label>
+              <select id="ward" class="form-select">
+                <option value="">Select Department</option>
+                <option value="Emergency">Emergency</option>
+                <option value="Surgery">Surgery</option>
+                <option value="Cardiology">Cardiology</option>
+                <option value="Oncology">Oncology</option>
+                <option value="Orthopedics">Orthopedics</option>
+                <option value="Pediatrics">Pediatrics</option>
+                <option value="Gynecology">Gynecology</option>
+                <option value="ICU">ICU</option>
+                <option value="General Medicine">General Medicine</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Contact Number *</label>
+              <input type="tel" id="contactNumber" class="form-input"
+                placeholder="+91 98765 43210" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">City *</label>
+              <input type="text" id="reqCity" class="form-input" placeholder="e.g. Hyderabad" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">District</label>
+              <input type="text" id="reqDistrict" class="form-input" placeholder="e.g. Hyderabad" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">State</label>
+              <input type="text" id="reqState" class="form-input" placeholder="e.g. Telangana" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 5: Additional -->
+        <div class="form-section">
+          <div class="form-section-title">📝 Additional Notes</div>
+          <div class="form-group">
+            <label class="form-label">Any special requirements or notes</label>
+            <textarea id="additionalNotes" class="form-textarea"
+              placeholder="e.g. CMV negative required, cross-match needed, patient on dialysis…"
+              rows="3"></textarea>
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <div class="submit-area">
+          <button class="btn btn-primary btn-lg" id="submitBtn" onclick="submitRequest()">
+            🚑 Submit Blood Request
+          </button>
+          <a href="../index.html" class="btn btn-ghost">Cancel</a>
+        </div>
+
+      </div><!-- /form-card -->
+
+      <!-- Success screen (replaces form) -->
+      <div class="success-screen" id="successScreen">
+        <div class="success-icon">✅</div>
+        <h2>Request Submitted!</h2>
+        <p style="color:var(--muted); margin-top:var(--gap-sm);">
+          Your blood request has been submitted and is now visible to blood banks and donors.
+        </p>
+        <div class="request-id-box" id="requestIdBox">REQ-XXXXXX</div>
+
+        <!-- Priority score badge shown after submission -->
+        <div id="successPriorityBadge" style="margin:10px 0;"></div>
+
+        <!-- Auto-matched nearest banks (populated by optimizer) -->
+        <div id="nearestBanksBox"></div>
+
+        <div class="next-steps">
+          <p>📍 <strong>Step 1:</strong> Nearby blood banks will see your request immediately.</p>
+          <p>🩸 <strong>Step 2:</strong> Compatible donors will be notified.</p>
+          <p>📞 <strong>Step 3:</strong> You will be contacted at the number you provided.</p>
+        </div>
+
+        <div style="display:flex; gap:var(--gap-md); justify-content:center; flex-wrap:wrap; margin-top:var(--gap-lg);">
+          <a href="../pages/nearest-banks.html" class="btn btn-primary">
+            📍 Find Nearest Blood Bank
+          </a>
+          <button class="btn btn-outline" onclick="submitAnother()">Submit Another Request</button>
+          <button class="btn btn-ghost" onclick="goBackHome()">Back to Dashboard</button>
+        </div>
+      </div>
+
+      <!-- Info sidebar -->
+      <div class="info-sidebar">
+
+        <!-- Priority scoring explainer -->
+        <div class="info-card" id="prioritySideCard">
+          <div class="info-card-title">⚡ Priority Scoring</div>
+          <p style="font-size:0.8rem;color:var(--muted);margin-bottom:14px;line-height:1.6;">
+            Every request gets a <strong>Priority Score</strong>. Higher score = shown first to blood banks &amp; donors.
+          </p>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;align-items:center;gap:10px;font-size:0.82rem;">
+              <div style="width:11px;height:11px;border-radius:50%;background:var(--red);flex-shrink:0;"></div>
+              <span><strong>Critical</strong> — life-threatening</span>
+              <span style="margin-left:auto;font-weight:700;color:var(--red);">1000 pts</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;font-size:0.82rem;">
+              <div style="width:11px;height:11px;border-radius:50%;background:var(--orange);flex-shrink:0;"></div>
+              <span><strong>Urgent</strong> — within 24 hrs</span>
+              <span style="margin-left:auto;font-weight:700;color:var(--orange);">500 pts</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;font-size:0.82rem;">
+              <div style="width:11px;height:11px;border-radius:50%;background:var(--green);flex-shrink:0;"></div>
+              <span><strong>Routine</strong> — scheduled</span>
+              <span style="margin-left:auto;font-weight:700;color:var(--green);">100 pts</span>
+            </div>
+          </div>
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:0.76rem;color:var(--muted);line-height:1.5;">
+            ⏱ Score also <strong>increases with age</strong> — older open requests rank higher so no request is ever ignored.
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div class="info-card-title">ℹ️ How This Works</div>
+          <div class="info-item">
+            <span class="info-icon">📍</span>
+            <p>Your request is shown to <strong>nearest blood banks first</strong>, sorted by distance from your city.</p>
+          </div>
+          <div class="info-item">
+            <span class="info-icon">⚡</span>
+            <p>Critical requests are ranked highest — distance + urgency together determine the final order.</p>
+          </div>
+          <div class="info-item">
+            <span class="info-icon">🔍</span>
+            <p>Only blood banks that <strong>have your required blood group in stock</strong> are prioritized.</p>
+          </div>
+          <div class="info-item">
+            <span class="info-icon">🚚</span>
+            <p>Nearby banks respond faster — less transport time means blood reaches you sooner.</p>
+          </div>
+          <div class="info-item">
+            <span class="info-icon">📞</span>
+            <p>The closest available blood bank will contact you at the number you provided.</p>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div class="info-card-title">🩸 Compatibility Reminder</div>
+          <div style="font-size:0.82rem; color:var(--ink-light); line-height:1.7;">
+            <p><strong>O−</strong> is the universal donor.</p>
+            <p><strong>AB+</strong> is the universal receiver.</p>
+            <p>Select the correct group for the fastest match.</p>
+          </div>
+        </div>
+
+        <div class="info-card" style="background:var(--red); border-color:var(--red);">
+          <div style="font-size:0.85rem; font-weight:700; color:#fff; margin-bottom:var(--gap-sm);">
+            🆘 Emergency?
+          </div>
+          <p style="font-size:0.82rem; color:rgba(255,255,255,0.85); margin-bottom:var(--gap-md);">
+            For life-threatening situations, also call your nearest blood bank directly.
+          </p>
+          <a href="../pages/nearest-banks.html" class="btn btn-sm"
+            style="background:#fff; color:var(--red); width:100%; justify-content:center;">
+            Find Banks Now →
+          </a>
+        </div>
+
+      </div><!-- /info-sidebar -->
+    </div><!-- /form-layout -->
+  </div><!-- /page-wrap -->
+
+  <script type="module" src="request.js"></script>
+</body>
+</html>

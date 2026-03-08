@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blood Bank Dashboard — LifeSave Optimizer</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🩸</text></svg>" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles/main.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    body { background: var(--bg); }
+
+    .dashboard-layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar ── */
+    .dash-sidebar {
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: var(--gap-lg) 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .dash-brand {
+      font-family: var(--font-brand);
+      font-size: 1.3rem;
+      letter-spacing: 2px;
+      color: var(--ink);
+      padding: 0 var(--gap-lg) var(--gap-lg);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: var(--gap-md);
+      display: flex;
+      align-items: center;
+      gap: var(--gap-sm);
+      text-decoration: none;
+    }
+    .dash-brand span { color: var(--red); }
+
+    .dash-nav { flex: 1; padding: 0 var(--gap-sm); }
+
+    .nav-section-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      padding: var(--gap-sm) var(--gap-md);
+      margin-top: var(--gap-sm);
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: var(--gap-sm);
+      padding: 10px var(--gap-md);
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--ink-light);
+      cursor: pointer;
+      transition: all 0.15s;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      text-decoration: none;
+    }
+    .nav-item:hover  { background: var(--bg); color: var(--ink); }
+    .nav-item.active { background: var(--red-light); color: var(--red); font-weight: 600; }
+    .nav-item .nav-icon { font-size: 1rem; width: 20px; text-align: center; }
+
+    .dash-footer {
+      padding: var(--gap-md) var(--gap-lg);
+      border-top: 1px solid var(--border);
+    }
+
+    .user-info-box {
+      display: flex;
+      align-items: center;
+      gap: var(--gap-sm);
+      margin-bottom: var(--gap-sm);
+    }
+
+    .user-avatar {
+      width: 34px; height: 34px;
+      background: var(--red);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .user-name-small { font-size: 0.85rem; font-weight: 600; }
+    .user-role-small { font-size: 0.72rem; color: var(--muted); }
+
+    /* ── Main ── */
+    .dash-main { display: flex; flex-direction: column; }
+
+    .topbar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 0 var(--gap-xl);
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .topbar-title { font-size: 1rem; font-weight: 700; }
+    .topbar-right { display: flex; align-items: center; gap: var(--gap-md); }
+
+    .dash-body { padding: var(--gap-xl); flex: 1; }
+
+    /* Stats */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--gap-md);
+      margin-bottom: var(--gap-xl);
+    }
+
+    /* Section header */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--gap-md);
+    }
+    .section-header h3 { font-size: 1rem; }
+
+    /* ── Inventory grid ── */
+    .inventory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--gap-md);
+    }
+
+    .inv-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--gap-md);
+      text-align: center;
+      transition: box-shadow 0.2s;
+    }
+
+    .inv-card:hover { box-shadow: var(--shadow-md); }
+
+    .inv-card.critical { border-top: 3px solid var(--red); }
+    .inv-card.low      { border-top: 3px solid var(--orange); }
+    .inv-card.ok       { border-top: 3px solid var(--green); }
+
+    .inv-blood-label {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--red);
+      margin-bottom: var(--gap-sm);
+    }
+
+    .inv-units {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    .inv-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: var(--gap-sm);
+    }
+
+    .inv-status {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 10px;
+      display: inline-block;
+    }
+
+    .inv-status.critical { background: var(--red-light);    color: var(--red); }
+    .inv-status.low      { background: var(--orange-light); color: var(--orange); }
+    .inv-status.ok       { background: var(--green-light);  color: var(--green); }
+
+    .inv-edit-btn {
+      margin-top: var(--gap-sm);
+      font-size: 0.75rem;
+      padding: 4px 10px;
+    }
+
+    /* Requests table */
+    .req-row-urgent   { background: rgba(200,16,46,0.03); }
+    .req-row-critical { background: rgba(200,16,46,0.06); }
+
+    /* Two col layout */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--gap-lg);
+    }
+
+    /* Activity feed */
+    .activity-item {
+      display: flex;
+      gap: var(--gap-md);
+      padding: var(--gap-sm) 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .activity-item:last-child { border-bottom: none; }
+    .activity-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+    .activity-time { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+    /* Loading */
+    #loadingScreen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      flex-direction: column;
+      gap: var(--gap-md);
+    }
+
+    /* Step panels */
+    .section-panel { display: none; }
+    .section-panel.active { display: block; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .dashboard-layout { grid-template-columns: 1fr; }
+      .dash-sidebar { display: none; }
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .inventory-grid { grid-template-columns: repeat(2, 1fr); }
+      .two-col { grid-template-columns: 1fr; }
+      .dash-body { padding: var(--gap-lg); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Loading -->
+<div id="loadingScreen">
+  <div class="spinner"></div>
+  <p class="text-muted">Loading dashboard…</p>
+</div>
+
+<div class="dashboard-layout" id="dashboardLayout" style="display:none;">
+
+  <!-- ── SIDEBAR ──────────────────────────────────────────── -->
+  <aside class="dash-sidebar">
+    <a href="../index.html" class="dash-brand" style="flex-direction:column;align-items:flex-start;gap:2px;padding-bottom:var(--gap-md);">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <i class="fa-solid fa-droplet" style="color:var(--red);"></i> Life<span>Save</span>
+      </div>
+      <span style="font-size:0.7rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;font-family:var(--font-main);font-weight:500;padding-left:2px;">— Blood Bank</span>
+    </a>
+
+    <nav class="dash-nav">
+      <div class="nav-section-label">Main</div>
+      <button class="nav-item active" data-section="overview" onclick="showSection('overview')">
+        <span class="nav-icon"><i class="fa-solid fa-house"></i></span> Overview
+      </button>
+      <button class="nav-item" data-section="inventory" onclick="showSection('inventory')">
+        <span class="nav-icon"><i class="fa-solid fa-droplet"></i></span> Blood Inventory
+      </button>
+      <button class="nav-item" data-section="requests" onclick="showSection('requests')">
+        <span class="nav-icon"><i class="fa-solid fa-truck-medical"></i></span> Nearby Requests
+      </button>
+
+      <div class="nav-section-label">Management</div>
+      <button class="nav-item" data-section="donors" onclick="showSection('donors')">
+        <span class="nav-icon"><i class="fa-solid fa-users"></i></span> Eligible Donors
+      </button>
+
+      <div class="nav-section-label">Intelligence</div>
+      <button class="nav-item" data-section="optimizer" onclick="showSection('optimizer')">
+        <span class="nav-icon"><i class="fa-solid fa-brain"></i></span> Optimizer View
+      </button>
+
+      <div class="nav-section-label">Community</div>
+      <button class="nav-item" data-section="camps" onclick="showSection('camps')">
+        <span class="nav-icon"><i class="fa-solid fa-campground"></i></span> Donation Camps
+      </button>
+
+      <div class="nav-section-label">Account</div>
+      <button class="nav-item" data-section="profile" onclick="showSection('profile')">
+        <span class="nav-icon"><i class="fa-solid fa-building-columns"></i></span> Profile
+      </button>
+    </nav>
+
+    <div class="dash-footer">
+      <div class="user-info-box">
+        <div class="user-avatar" id="sidebarAvatar">?</div>
+        <div>
+          <div class="user-name-small" id="sidebarName">—</div>
+          <div class="user-role-small" id="sidebarRoleLabel">🩸 Blood Bank</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm btn-full" id="logoutBtn">Logout</button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ─────────────────────────────────────────────── -->
+  <div class="dash-main">
+
+    <div class="topbar">
+      <div class="topbar-title" id="topbarTitle">Overview</div>
+      <div class="topbar-right">
+        <button class="btn btn-primary btn-sm" onclick="showSection('inventory')">
+          + Update Inventory
+        </button>
+      </div>
+    </div>
+
+    <div class="dash-body">
+
+      <!-- ══ OVERVIEW ══ -->
+      <div class="section-panel active" id="section-overview">
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-icon red"><i class="fa-solid fa-droplet"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="statTotalUnits">—</div>
+              <div class="stat-label">Total Units</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon orange"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="statCritical">—</div>
+              <div class="stat-label">Critical Groups</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon blue"><i class="fa-solid fa-truck-medical"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="statOpenReqs">—</div>
+              <div class="stat-label">Open Requests</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="statFulfilled">—</div>
+              <div class="stat-label">Fulfilled Today</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inventory preview -->
+        <div class="section-header">
+          <h3>🩸 Inventory Summary</h3>
+          <button class="btn btn-outline btn-sm" onclick="showSection('inventory')">Manage →</button>
+        </div>
+        <div class="inventory-grid" id="overviewInventory">
+          <div class="loading-screen"><div class="spinner"></div></div>
+        </div>
+
+        <!-- Inventory Chart -->
+        <div class="card" style="margin-top:var(--gap-lg);">
+          <div class="card-title"><i class="fa-solid fa-chart-bar" style="color:var(--red);"></i> Inventory at a Glance</div>
+          <div id="overviewChart"><div class="loading-screen"><div class="spinner"></div></div></div>
+        </div>
+
+        <!-- Chart row -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--gap-lg);margin-top:var(--gap-lg);">
+          <div class="card">
+            <div class="card-title" style="font-size:0.82rem;">📊 Inventory by Blood Group</div>
+            <div id="invHorizBar"></div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="font-size:0.82rem;">⏰ Expiry Status</div>
+            <p style="font-size:0.75rem;color:var(--muted);margin-bottom:8px;">Units by days until expiry</p>
+            <div id="bbExpiryChart"></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:var(--gap-lg);">
+          <div class="card-title" style="font-size:0.82rem;">📈 Incoming vs Outgoing Blood (14 days)</div>
+          <div id="bbFlowChart"></div>
+        </div>
+
+        <!-- Nearby Requests -->
+        <div class="section-header" style="margin-top:var(--gap-xl);">
+          <h3>🚑 Nearby Hospital Requests</h3>
+          <button class="btn btn-outline btn-sm" onclick="showSection('requests')">View All →</button>
+        </div>
+        <div id="overviewRequests">
+          <div class="loading-screen"><div class="spinner"></div></div>
+        </div>
+
+      </div>
+
+
+      <!-- ══ INVENTORY ══ -->
+      <div class="section-panel" id="section-inventory" style="display:none;">
+
+        <div class="section-header">
+          <h3>🩸 Blood Inventory Management</h3>
+          <button class="btn btn-primary btn-sm" onclick="showToast('Use the Edit buttons on each card to update','info')">
+            ℹ️ How to Edit
+          </button>
+        </div>
+
+        <div class="alert alert-info mb-md">
+          ℹ️ Units marked <strong>Critical (≤5)</strong> or <strong>Low (≤20)</strong> are highlighted.
+          Click <strong>Edit</strong> on any card to update stock.
+        </div>
+
+        <!-- Full inventory chart (Task 4) -->
+        <div class="card" style="margin-bottom:var(--gap-lg);">
+          <div class="card-title">📊 Stock Levels Visualised</div>
+          <div id="inventoryChartFull"><div class="loading-screen"><div class="spinner"></div></div></div>
+        </div>
+
+        <div class="inventory-grid" id="inventoryGrid">
+          <div class="loading-screen"><div class="spinner"></div></div>
+        </div>
+
+      </div>
+
+
+      <!-- ══ REQUESTS ══ -->
+      <div class="section-panel" id="section-requests" style="display:none;">
+
+        <div class="section-header">
+          <h3>🚑 Nearby Hospital Requests</h3>
+          <div style="display:flex;gap:var(--gap-sm);align-items:center;">
+            <span style="font-size:0.8rem;color:var(--muted);">Within 50 km radius</span>
+          </div>
+        </div>
+
+        <div class="alert alert-info mb-md">
+          📍 Showing blood requests from hospitals near your location. Fulfil requests to help patients faster.
+        </div>
+
+        <div id="requestsList">
+          <div class="loading-screen"><div class="spinner"></div></div>
+        </div>
+
+      </div>
+
+
+      <!-- ══ DONORS ══ -->
+      <div class="section-panel" id="section-donors">
+
+        <div class="section-header">
+          <h3>👥 Registered Donors</h3>
+          <div style="display:flex; gap:var(--gap-sm);">
+            <select id="donorGroupFilter" class="form-select" style="width:130px;" onchange="loadDonors()">
+              <option value="">All Groups</option>
+              <option>A+</option><option>A-</option>
+              <option>B+</option><option>B-</option>
+              <option>O+</option><option>O-</option>
+              <option>AB+</option><option>AB-</option>
+            </select>
+          </div>
+        </div>
+
+      <!-- ══ DONORS ══ -->
+      <div class="section-panel" id="section-donors" style="display:none;">
+        <div class="section-header">
+          <h3>👥 Eligible Donors</h3>
+          <div style="display:flex;gap:var(--gap-sm);align-items:center;">
+            <label style="font-size:0.82rem;">Filter by need:</label>
+            <select id="contactGroupFilter" class="form-select" style="width:110px;" onchange="loadDonorContacts()">
+              <option value="">All Groups</option>
+              <option>A+</option><option>A-</option>
+              <option>B+</option><option>B-</option>
+              <option>O+</option><option>O-</option>
+              <option>AB+</option><option>AB-</option>
+            </select>
+          </div>
+        </div>
+        <div class="alert alert-info mb-md">
+          📞 These donors are marked as available and have compatible blood groups. Contact them directly when stock is low.
+        </div>
+        <div id="donorContactList">
+          <div class="loading-screen"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+
+      <!-- ══ DONATION CAMPS ══ -->
+      <!-- ══ OPTIMIZER ══ -->
+      <div class="section-panel" id="section-optimizer" style="display:none;">
+        <div class="section-header">
+          <h3>🧠 Optimizer View</h3>
+          <p style="font-size:0.83rem;color:var(--muted);margin-top:4px;">
+            All open blood requests ranked by urgency + distance. Your stock match shown for each.
+          </p>
+        </div>
+
+        <!-- Expiry scan -->
+        <div class="card" style="margin-bottom:var(--gap-lg);">
+          <div class="card-title">⏰ Blood Expiry Scanner</div>
+          <p style="font-size:0.83rem;color:var(--muted);margin-bottom:var(--gap-md);">
+            Scan your inventory for expired or near-expiry units. Expired units are removed automatically.
+            Near-expiry units are flagged for priority use.
+          </p>
+          <button class="btn btn-outline" onclick="runExpiryScan()">
+            🔍 Run Expiry Scan
+          </button>
+          <div id="expiryScanResult"></div>
+        </div>
+
+        <div id="optimizerResults">
+          <div class="loading-screen"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+
+      <!-- ══ CAMPS ══ -->
+      <div class="section-panel" id="section-camps" style="display:none;">
+        <div class="section-header">
+          <h3>🏕️ Blood Donation Camps</h3>
+          <span style="font-size:0.8rem;color:var(--muted);">Camps organised by NGOs & Blood Banks near you</span>
+        </div>
+        <div class="alert alert-info mb-md">
+          📋 Browse upcoming camps and register your participation to help collect more blood.
+        </div>
+        <div style="display:flex;gap:var(--gap-sm);margin-bottom:var(--gap-md);flex-wrap:wrap;">
+          <select id="campCityFilter" class="form-select" style="width:160px;" onchange="loadCamps()">
+            <option value="">All Cities</option>
+          </select>
+          <select id="campStatusFilter" class="form-select" style="width:150px;" onchange="loadCamps()">
+            <option value="upcoming">Upcoming</option>
+            <option value="">All</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+        <div id="campsList">
+          <div class="loading-screen"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+
+      <!-- ══ PROFILE ══ -->
+      <div class="section-panel" id="section-profile" style="display:none;">
+        <div class="section-header">
+          <h3>🏥 Organisation Profile</h3>
+        </div>
+        <div class="two-col" style="margin-top:0;">
+          <div class="card">
+            <div class="card-title">Details</div>
+            <div id="profileFields" style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
+              <div class="loading-screen"><div class="spinner"></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Quick Actions</div>
+            <div style="display:flex;flex-direction:column;gap:var(--gap-md);">
+              <button class="btn btn-primary"  onclick="showSection('inventory')">🩸 Manage Inventory</button>
+              <button class="btn btn-outline"  onclick="showSection('requests')">🚑 View Nearby Requests</button>
+              <button class="btn btn-ghost"    onclick="showSection('donors')">👥 Browse Eligible Donors</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /dash-body -->
+  </div><!-- /dash-main -->
+</div><!-- /dashboard-layout -->
+
+
+<!-- ══ FULFILL REQUEST MODAL ══ -->
+<div class="modal-overlay" id="fulfillModal">
+  <div class="modal-box" style="max-width:440px;">
+    <div class="modal-header">
+      <h3>✅ Fulfil Blood Request</h3>
+      <button class="modal-close" onclick="closeModal('fulfillModal')">✕</button>
+    </div>
+    <div style="background:var(--bg);border-radius:var(--radius-md);padding:var(--gap-md);margin-bottom:var(--gap-lg);font-size:0.88rem;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div><span style="color:var(--muted);">Request ID</span><br/><strong id="fulfillReqId">—</strong></div>
+        <div><span style="color:var(--muted);">Blood Group</span><br/><strong id="fulfillBlood" style="color:var(--red);font-size:1.1rem;">—</strong></div>
+        <div><span style="color:var(--muted);">Units Needed</span><br/><strong id="fulfillUnits">—</strong></div>
+        <div><span style="color:var(--muted);">Your Stock</span><br/><strong id="fulfillAvail">—</strong></div>
+        <div style="grid-column:1/-1;"><span style="color:var(--muted);">Hospital</span><br/><strong id="fulfillHospital">—</strong></div>
+      </div>
+    </div>
+    <p style="font-size:0.82rem;color:var(--muted);margin-bottom:var(--gap-lg);">
+      Confirming will deduct the required units from your inventory and mark the request as fulfilled.
+    </p>
+    <div style="display:flex;gap:var(--gap-md);">
+      <button class="btn btn-primary btn-full" onclick="confirmFulfil()">✅ Confirm Fulfilment</button>
+      <button class="btn btn-ghost" onclick="closeModal('fulfillModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ EDIT INVENTORY MODAL ══ -->
+<div class="modal-overlay" id="editInventoryModal">
+  <div class="modal-box" style="max-width:400px;">
+    <div class="modal-header">
+      <h3>✏️ Edit Inventory — <span id="editBloodGroup">—</span></h3>
+      <button class="modal-close" onclick="closeModal('editInventoryModal')">✕</button>
+    </div>
+    <input type="hidden" id="editBankGroup" />
+    <div style="background:var(--bg);border-radius:var(--radius-md);padding:var(--gap-md);margin-bottom:var(--gap-lg);">
+      <div style="display:flex;justify-content:space-between;font-size:0.88rem;">
+        <span style="color:var(--muted);">Current Stock</span>
+        <strong id="editCurrentUnits">—</strong>
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:var(--gap-md);">
+      <label class="form-label">Action</label>
+      <select id="editAction" class="form-select">
+        <option value="set">Set to exact amount</option>
+        <option value="add">Add units</option>
+        <option value="remove">Remove units</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom:var(--gap-lg);">
+      <label class="form-label">Units</label>
+      <input type="number" id="editUnitsInput" class="form-input" min="0" placeholder="0" />
+    </div>
+    <div style="display:flex;gap:var(--gap-md);">
+      <button class="btn btn-primary btn-full" id="editInventoryBtn" onclick="confirmEditInventory()">
+        Save Changes
+      </button>
+      <button class="btn btn-ghost" onclick="closeModal('editInventoryModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="bloodbank-admin.js"></script>
+</body>
+</html>

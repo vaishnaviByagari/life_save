@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LifeSave Optimizer — Blood Group Matching & Allocation</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🩸</text></svg>" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/main.css" />
+  <style>
+    body { background: var(--white); }
+
+    /* HERO */
+    .hero {
+      min-height: calc(100vh - 60px);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: var(--gap-xl);
+      padding: var(--gap-xl);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--red-light);
+      color: var(--red);
+      border: 1px solid var(--red-border);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      margin-bottom: var(--gap-md);
+    }
+    .hero-title {
+      font-family: var(--font-brand);
+      font-size: 3.4rem;
+      letter-spacing: 2px;
+      line-height: 1.1;
+      color: var(--ink);
+      margin-bottom: var(--gap-md);
+    }
+    .hero-title span { color: var(--red); }
+    .hero-desc {
+      font-size: 1rem;
+      color: var(--ink-light);
+      max-width: 480px;
+      line-height: 1.8;
+      margin-bottom: var(--gap-lg);
+    }
+    .hero-actions { display: flex; gap: var(--gap-md); flex-wrap: wrap; }
+    .hero-stats {
+      display: flex;
+      gap: var(--gap-lg);
+      margin-top: var(--gap-xl);
+      padding-top: var(--gap-lg);
+      border-top: 1px solid var(--border);
+    }
+    .hero-stat-item .stat-num { font-size: 1.6rem; font-weight: 700; color: var(--red); }
+    .hero-stat-item .stat-lbl { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    /* ACTION CARDS */
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-lg);
+      align-items: center;
+      justify-content: center;
+    }
+    .action-card {
+      background: var(--white);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: var(--gap-xl) var(--gap-lg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: var(--gap-md);
+      cursor: pointer;
+      width: 100%;
+      max-width: 340px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .action-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      border-radius: var(--radius-xl);
+    }
+    .action-card.donate::before  { background: linear-gradient(135deg, #FDECEA 0%, #fff 100%); }
+    .action-card.request::before { background: linear-gradient(135deg, #FFF4E5 0%, #fff 100%); }
+    .action-card:hover::before { opacity: 1; }
+    .action-card:hover {
+      border-color: var(--red);
+      box-shadow: 0 12px 40px rgba(200,16,46,0.15);
+      transform: translateY(-5px);
+    }
+    .action-card-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+      transition: transform 0.3s ease;
+    }
+    .action-card:hover .action-card-icon { transform: scale(1.12); }
+    .action-card-icon.donate  { background: var(--red-light);    border: 2px solid var(--red-border); }
+    .action-card-icon.request { background: var(--orange-light); border: 2px solid var(--orange-border); }
+    .action-card-body { position: relative; z-index: 1; }
+    .action-card-title { font-size: 1.2rem; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+    .action-card-desc  { font-size: 0.88rem; color: var(--muted); line-height: 1.5; }
+    .action-card-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--red);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 10px 24px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      position: relative;
+      z-index: 1;
+      transition: all 0.2s ease;
+    }
+    .action-card-cta:hover { background: var(--red-dark); }
+    .action-card-cta .arrow { transition: transform 0.2s ease; }
+    .action-card:hover .action-card-cta .arrow { transform: translateX(4px); }
+
+    /* SECTION COMMON */
+    .section {
+      padding: var(--gap-xl);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .section-divider { border: none; border-top: 1px solid var(--border); margin: 0 var(--gap-xl); }
+    .section-tag { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--red); margin-bottom: var(--gap-sm); }
+    .section-title { font-size: 1.8rem; font-weight: 700; margin-bottom: var(--gap-sm); }
+    .section-desc { color: var(--ink-light); max-width: 560px; margin-bottom: var(--gap-xl); }
+
+    /* ── HOW IT WORKS ── */
+    .hiw-section {
+      background: linear-gradient(180deg, #fff 0%, #fdf8f8 100%);
+      padding: var(--gap-xl) 0 60px;
+    }
+    .hiw-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 var(--gap-xl);
+    }
+    .hiw-header { margin-bottom: 48px; }
+
+    /* 4-column grid */
+    .hiw-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 28px;
+      position: relative;
+    }
+
+    /* Dashed connector line across all 4 cards */
+    .hiw-grid::before {
+      content: '';
+      position: absolute;
+      top: 110px;
+      left: calc(12.5% + 14px);
+      right: calc(12.5% + 14px);
+      height: 2px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--red) 0px,
+        var(--red) 8px,
+        transparent 8px,
+        transparent 16px
+      );
+      opacity: 0.25;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .hiw-card {
+      background: #fff;
+      border: 1.5px solid #ececec;
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 1;
+      cursor: default;
+      /* start hidden for animation */
+      opacity: 0;
+      transform: translateY(32px);
+      transition:
+        opacity    0.55s ease,
+        transform  0.55s ease,
+        box-shadow 0.3s ease,
+        border-color 0.3s ease;
+    }
+    .hiw-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .hiw-card:hover {
+      border-color: rgba(200,16,46,0.35);
+      box-shadow:
+        0 16px 48px rgba(200,16,46,0.10),
+        0 4px 16px rgba(0,0,0,0.06);
+      transform: translateY(-8px) !important;
+    }
+
+    /* Image wrapper — fixed height, clips image nicely */
+    .hiw-card-img-wrap {
+      width: 100%;
+      height: 200px;
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .hiw-card-img-wrap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        transparent 55%,
+        rgba(0,0,0,0.18) 100%
+      );
+    }
+    .hiw-card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.45s ease;
+    }
+    .hiw-card:hover .hiw-card-img { transform: scale(1.07); }
+
+    /* Coloured fallback when image is missing */
+    .hiw-card-img-fallback {
+      width: 100%;
+      height: 200px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.6rem;
+      flex-shrink: 0;
+    }
+    .hiw-card-img-fallback.c1 { background: linear-gradient(135deg,#fdecea,#ffcdd2); }
+    .hiw-card-img-fallback.c2 { background: linear-gradient(135deg,#fff8e1,#ffe082); }
+    .hiw-card-img-fallback.c3 { background: linear-gradient(135deg,#e8eaf6,#c5cae9); }
+    .hiw-card-img-fallback.c4 { background: linear-gradient(135deg,#e8f5e9,#a5d6a7); }
+
+    /* Step number — floated up to overlap image */
+    .hiw-card-num {
+      position: absolute;
+      top: 165px;           /* sits at bottom of image */
+      left: 20px;
+      width: 42px;
+      height: 42px;
+      background: var(--red);
+      color: #fff;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1rem;
+      box-shadow: 0 4px 14px rgba(200,16,46,0.35);
+      z-index: 3;
+      transition: transform 0.3s ease;
+    }
+    .hiw-card:hover .hiw-card-num { transform: scale(1.15); }
+
+    /* Card body text */
+    .hiw-card-body {
+      padding: 28px 20px 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .hiw-card-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+    .hiw-card-desc {
+      font-size: 0.83rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* Bottom accent bar on hover */
+    .hiw-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--red), #ff6b6b);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.35s ease;
+      border-radius: 0 0 20px 20px;
+    }
+    .hiw-card:hover::after { transform: scaleX(1); }
+
+    /* ── BLOOD COMPAT ── */
+    .compat-section {
+      background: #fafafa;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: var(--gap-xl);
+    }
+    .compat-inner { max-width: 1200px; margin: 0 auto; }
+    .blood-groups-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap-md); margin-top: var(--gap-lg); }
+    .blood-group-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--gap-md);
+      text-align: center;
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .blood-group-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .blood-group-card .bg-label { font-size: 1.4rem; font-weight: 700; color: var(--red); margin-bottom: var(--gap-sm); }
+    .blood-group-card .bg-info  { font-size: 0.78rem; color: var(--muted); line-height: 1.7; }
+    .blood-group-card .bg-donors{ font-size: 0.78rem; color: var(--green); font-weight: 600; margin-top: var(--gap-sm); }
+
+    /* FOOTER */
+    .footer { background: var(--ink); color: rgba(255,255,255,0.6); text-align: center; padding: var(--gap-lg); font-size: 0.82rem; }
+    .footer span { color: var(--red); }
+
+    /* MODAL */
+    .modal-form { display: flex; flex-direction: column; gap: var(--gap-md); }
+    .modal-brand { text-align: center; margin-bottom: var(--gap-md); }
+    .modal-brand .brand-circle {
+      width: 52px; height: 52px;
+      background: var(--red);
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      margin: 0 auto var(--gap-sm);
+      animation: beat 1.6s ease-in-out infinite;
+    }
+    @keyframes beat {
+      0%, 100% { transform: scale(1); }
+      15%       { transform: scale(1.13); }
+      30%       { transform: scale(1); }
+      45%       { transform: scale(1.07); }
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 1100px) {
+      .hiw-grid { gap: 18px; }
+      .hiw-card-img-wrap, .hiw-card-img-fallback { height: 170px; }
+      .hiw-card-num { top: 138px; }
+    }
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; padding: var(--gap-lg); min-height: auto; }
+      .hero-title { font-size: 2.4rem; }
+      .hero-right { flex-direction: row; gap: var(--gap-md); }
+      .action-card { max-width: 100%; }
+      .hiw-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: var(--gap-md);
+      }
+      .hiw-grid::before { display: none; }
+      .hiw-inner { padding: 0 var(--gap-lg); }
+      .blood-groups-grid { grid-template-columns: 1fr 1fr; }
+      .compat-section { padding: var(--gap-xl) var(--gap-lg); }
+    }
+    @media (max-width: 560px) {
+      .hero-right { flex-direction: column; }
+      .hero-stats { flex-wrap: wrap; gap: var(--gap-md); }
+      .hiw-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .hiw-card-img-wrap, .hiw-card-img-fallback { height: 140px; }
+      .hiw-card-num { top: 108px; width: 36px; height: 36px; font-size: 0.85rem; }
+    }
+    @media (max-width: 400px) {
+      .blood-groups-grid { grid-template-columns: 1fr; }
+      .hiw-grid { grid-template-columns: 1fr; }
+      .hiw-card-img-wrap, .hiw-card-img-fallback { height: 200px; }
+      .hiw-card-num { top: 168px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="index.html" class="navbar-brand">
+      <div class="brand-icon">🩸</div>
+      Life<span>Save</span>
+    </a>
+    <ul class="navbar-links">
+      <li><a href="#how-it-works">How it Works</a></li>
+      <li><a href="#blood-info">Blood Info</a></li>
+      <li><a href="pages/nearest-banks.html">Find Banks</a></li>
+    </ul>
+    <div class="navbar-right">
+      <span id="userChip" class="user-chip" style="display:none;"></span>
+      <button id="loginBtn" class="btn btn-outline btn-sm">Login</button>
+      <a href="auth/signup.html" id="signupBtn" class="btn btn-primary btn-sm">Sign Up</a>
+      <button id="logoutBtn" class="btn btn-ghost btn-sm" style="display:none;">Logout</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-left">
+      <div class="hero-tag">🏥 Smart Healthcare System</div>
+      <h1 class="hero-title">
+        Save Lives with<br>
+        <span>Smart Blood</span><br>
+        Matching
+      </h1>
+      <p class="hero-desc">
+        An intelligent system that connects blood banks, hospitals,
+        and donors in real time — ensuring the right blood reaches
+        the right patient at the right time.
+      </p>
+      <div class="hero-actions">
+        <a href="auth/signup.html" class="btn btn-primary btn-lg">Register Now</a>
+      </div>
+    </div>
+
+    <!-- Two action cards only -->
+    <div class="hero-right">
+
+      <div class="action-card donate" onclick="handleAction('donate')">
+        <div class="action-card-icon donate">🩸</div>
+        <div class="action-card-body">
+          <div class="action-card-title">Donate Blood</div>
+          <div class="action-card-desc">Register as a donor and save up to 3 lives with a single donation</div>
+        </div>
+        <button class="action-card-cta">Get Started <span class="arrow">→</span></button>
+      </div>
+
+      <div class="action-card request" onclick="handleAction('request')">
+        <div class="action-card-icon request">🚑</div>
+        <div class="action-card-body">
+          <div class="action-card-title">Request Blood</div>
+          <div class="action-card-desc">Submit an urgent or routine blood request and get matched instantly</div>
+        </div>
+        <button class="action-card-cta">Request Now <span class="arrow">→</span></button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <div class="hiw-section" id="how-it-works">
+    <div class="hiw-inner">
+
+      <div class="hiw-header">
+        <div class="section-tag">Process</div>
+        <h2 class="section-title">How It Works</h2>
+        <p class="section-desc">From registration to delivery — our system handles matching and prioritization automatically, saving critical minutes in emergencies.</p>
+      </div>
+
+      <div class="hiw-grid">
+
+        <!-- Step 1: Register -->
+        <div class="hiw-card" style="transition-delay:0s;">
+          <div class="hiw-card-img-wrap">
+            <img
+              class="hiw-card-img"
+              src="register.jpg"
+              alt="Register as a donor"
+              onerror="this.parentElement.style.display='none'; this.parentElement.nextElementSibling.style.display='flex';"
+            />
+          </div>
+          <div class="hiw-card-img-fallback c1">📝</div>
+          <div class="hiw-card-num">1</div>
+          <div class="hiw-card-body">
+            <div class="hiw-card-title">Register</div>
+            <div class="hiw-card-desc">Sign up as a donor, hospital, or blood bank in under 2 minutes. Free, quick, and completely hassle-free.</div>
+          </div>
+        </div>
+
+        <!-- Step 2: Match -->
+        <div class="hiw-card" style="transition-delay:0.13s;">
+          <div class="hiw-card-img-wrap">
+            <img
+              class="hiw-card-img"
+              src="match.jpg"
+              alt="Smart blood matching"
+              onerror="this.parentElement.style.display='none'; this.parentElement.nextElementSibling.style.display='flex';"
+            />
+          </div>
+          <div class="hiw-card-img-fallback c2">🔍</div>
+          <div class="hiw-card-num">2</div>
+          <div class="hiw-card-body">
+            <div class="hiw-card-title">Match</div>
+            <div class="hiw-card-desc">Our algorithm instantly finds compatible donors or blood banks near you based on blood group and real-time location.</div>
+          </div>
+        </div>
+
+        <!-- Step 3: Prioritize -->
+        <div class="hiw-card" style="transition-delay:0.26s;">
+          <div class="hiw-card-img-wrap">
+            <img
+              class="hiw-card-img"
+              src="priority.jpg"
+              alt="Emergency prioritization"
+              onerror="this.parentElement.style.display='none'; this.parentElement.nextElementSibling.style.display='flex';"
+            />
+          </div>
+          <div class="hiw-card-img-fallback c3">⚡</div>
+          <div class="hiw-card-num">3</div>
+          <div class="hiw-card-body">
+            <div class="hiw-card-title">Prioritize</div>
+            <div class="hiw-card-desc">Critical and emergency requests are ranked and fulfilled first — because every second counts.</div>
+          </div>
+        </div>
+
+        <!-- Step 4: Save Lives -->
+        <div class="hiw-card" style="transition-delay:0.39s;">
+          <div class="hiw-card-img-wrap">
+            <img
+              class="hiw-card-img"
+              src="heart.jpg"
+              alt="Save lives"
+              onerror="this.parentElement.style.display='none'; this.parentElement.nextElementSibling.style.display='flex';"
+            />
+          </div>
+          <div class="hiw-card-img-fallback c4">❤️</div>
+          <div class="hiw-card-num">4</div>
+          <div class="hiw-card-body">
+            <div class="hiw-card-title">Save Lives</div>
+            <div class="hiw-card-desc">Blood reaches patients faster, reducing critical delays and giving doctors the power to save more lives.</div>
+          </div>
+        </div>
+
+      </div><!-- /hiw-grid -->
+    </div><!-- /hiw-inner -->
+  </div><!-- /hiw-section -->
+
+
+    <!-- BLOOD GROUP INFO -->
+  <section class="compat-section" id="blood-info">
+    <div class="compat-inner">
+      <div class="section-tag">Compatibility Guide</div>
+      <h2 class="section-title">Blood Group Information</h2>
+      <p class="section-desc">Understanding who can donate to whom is the core of our matching engine.</p>
+      <div class="blood-groups-grid">
+        <div class="blood-group-card">
+          <div class="bg-label">A+</div>
+          <div class="bg-info">Can receive from: A+, A−, O+, O−</div>
+          <div class="bg-donors">Can donate to: A+, AB+</div>
+        </div>
+        <div class="blood-group-card">
+          <div class="bg-label">A−</div>
+          <div class="bg-info">Can receive from: A−, O−</div>
+          <div class="bg-donors">Can donate to: A+, A−, AB+, AB−</div>
+        </div>
+        <div class="blood-group-card">
+          <div class="bg-label">B+</div>
+          <div class="bg-info">Can receive from: B+, B−, O+, O−</div>
+          <div class="bg-donors">Can donate to: B+, AB+</div>
+        </div>
+        <div class="blood-group-card">
+          <div class="bg-label">B−</div>
+          <div class="bg-info">Can receive from: B−, O−</div>
+          <div class="bg-donors">Can donate to: B+, B−, AB+, AB−</div>
+        </div>
+        <div class="blood-group-card">
+          <div class="bg-label">O+</div>
+          <div class="bg-info">Can receive from: O+, O−</div>
+          <div class="bg-donors">Can donate to: A+, B+, O+, AB+</div>
+        </div>
+        <div class="blood-group-card">
+          <div class="bg-label" style="color: var(--green);">O−</div>
+          <div class="bg-info">Can receive from: O− only</div>
+          <div class="bg-donors">✅ Universal Donor — donates to ALL groups</div>
+        </div>
+        <div class="blood-group-card">
+          <div class="bg-label">AB+</div>
+          <div class="bg-info">✅ Universal Receiver — receives from ALL groups</div>
+          <div class="bg-donors">Can donate to: AB+ only</div>
+        </div>
+        <div class="blood-group-card">
+          <div class="bg-label">AB−</div>
+          <div class="bg-info">Can receive from: A−, B−, O−, AB−</div>
+          <div class="bg-donors">Can donate to: AB+, AB−</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <p>© 2024 <span>LifeSave Optimizer</span> — Intelligent Blood Group Matching & Allocation System</p>
+  </footer>
+
+  <!-- LOGIN MODAL -->
+  <div class="modal-overlay" id="loginModal">
+    <div class="modal-box">
+      <div class="modal-brand">
+        <div class="brand-circle">🩸</div>
+        <h3>Welcome Back</h3>
+        <p class="text-muted">Sign in to your account</p>
+      </div>
+      <div id="loginAlert" style="display:none;" class="alert alert-error mb-md"></div>
+      <div id="loginHint" style="display:none;" class="alert alert-info mb-md"></div>
+      <div class="modal-form" id="loginForm">
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" id="loginEmail" class="form-input" placeholder="you@example.com" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" id="loginPassword" class="form-input" placeholder="Your password" />
+        </div>
+        <button class="btn btn-primary btn-full" id="loginSubmit" onclick="submitLogin()">Sign In</button>
+        <div class="divider-text">or</div>
+        <a href="auth/signup.html" class="btn btn-outline btn-full">Create an Account</a>
+
+      </div>
+      <button class="modal-close" onclick="closeLoginModal()">✕</button>
+    </div>
+  </div>
+
+
+  <script type="module" src="index.js"></script>
+</body>
+</html>

@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hospital Dashboard — LifeSave Optimizer</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🏥</text></svg>" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles/main.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    body { background: var(--bg); }
+
+    .dashboard-layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar ── */
+    .dash-sidebar {
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: var(--gap-lg) 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .dash-brand {
+      font-family: var(--font-brand);
+      font-size: 1.3rem;
+      letter-spacing: 2px;
+      color: var(--ink);
+      padding: 0 var(--gap-lg) var(--gap-lg);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: var(--gap-md);
+      display: flex;
+      align-items: center;
+      gap: var(--gap-sm);
+      text-decoration: none;
+    }
+    .dash-brand span { color: var(--red); }
+
+    .dash-nav { flex: 1; padding: 0 var(--gap-sm); }
+
+    .nav-section-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      padding: var(--gap-sm) var(--gap-md);
+      margin-top: var(--gap-sm);
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: var(--gap-sm);
+      padding: 10px var(--gap-md);
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--ink-light);
+      cursor: pointer;
+      transition: all 0.15s;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      text-decoration: none;
+    }
+    .nav-item:hover  { background: var(--bg); color: var(--ink); }
+    .nav-item.active { background: var(--red-light); color: var(--red); font-weight: 600; }
+    .nav-item .nav-icon { font-size: 1rem; width: 20px; text-align: center; }
+
+    .dash-footer {
+      padding: var(--gap-md) var(--gap-lg);
+      border-top: 1px solid var(--border);
+    }
+
+    .user-info-box {
+      display: flex;
+      align-items: center;
+      gap: var(--gap-sm);
+      margin-bottom: var(--gap-sm);
+    }
+
+    .user-avatar {
+      width: 34px; height: 34px;
+      background: var(--blue);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .user-name-small { font-size: 0.85rem; font-weight: 600; }
+    .user-role-small { font-size: 0.72rem; color: var(--muted); }
+
+    /* ── Main ── */
+    .dash-main { display: flex; flex-direction: column; }
+
+    .topbar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 0 var(--gap-xl);
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .topbar-title { font-size: 1rem; font-weight: 700; }
+    .topbar-right { display: flex; align-items: center; gap: var(--gap-md); }
+
+    .dash-body { padding: var(--gap-xl); flex: 1; }
+
+    /* Stats */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--gap-md);
+      margin-bottom: var(--gap-xl);
+    }
+
+    /* Section panels */
+    .section-panel { display: none; }
+    .section-panel.active { display: block; }
+
+    /* Section header */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--gap-md);
+    }
+    .section-header h3 { font-size: 1rem; }
+
+    /* Request cards */
+    .requests-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-md);
+    }
+
+    .request-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--gap-lg);
+      display: flex;
+      align-items: center;
+      gap: var(--gap-md);
+      transition: box-shadow 0.2s;
+    }
+
+    .request-card:hover { box-shadow: var(--shadow-md); }
+    .request-card.critical { border-left: 4px solid var(--red); }
+    .request-card.urgent   { border-left: 4px solid var(--orange); }
+    .request-card.routine  { border-left: 4px solid var(--green); }
+
+    .req-info { flex: 1; }
+    .req-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; }
+    .req-meta  {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      gap: var(--gap-md);
+      flex-wrap: wrap;
+    }
+
+    .req-actions { display: flex; gap: var(--gap-sm); flex-shrink: 0; align-items: center; }
+
+    /* Two col */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--gap-lg);
+    }
+
+    /* Profile fields */
+    .profile-field {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    .profile-field:last-child { border-bottom: none; }
+    .profile-field .field-label { color: var(--muted); }
+    .profile-field .field-value { font-weight: 600; }
+
+    /* Donor response cards */
+    .response-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--gap-md) var(--gap-lg);
+      display: flex;
+      align-items: center;
+      gap: var(--gap-md);
+      margin-bottom: var(--gap-sm);
+    }
+
+    .response-avatar {
+      width: 38px; height: 38px;
+      background: var(--red);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    /* Inventory */
+    .inventory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--gap-md);
+      margin-bottom: var(--gap-lg);
+    }
+    .inv-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--gap-md);
+      text-align: center;
+      transition: box-shadow 0.2s;
+    }
+    .inv-card:hover { box-shadow: var(--shadow-md); }
+    .inv-card.critical { border-top: 3px solid var(--red); }
+    .inv-card.low      { border-top: 3px solid var(--orange); }
+    .inv-card.ok       { border-top: 3px solid var(--green); }
+    .inv-blood-label { font-size: 1.4rem; font-weight: 700; color: var(--red); margin-bottom: var(--gap-sm); }
+    .inv-units       { font-size: 2rem; font-weight: 700; color: var(--ink); line-height: 1; }
+    .inv-label       { font-size: 0.72rem; color: var(--muted); margin-bottom: var(--gap-sm); }
+    .inv-status      { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 10px; display: inline-block; }
+    .inv-status.critical { background: var(--red-light);    color: var(--red); }
+    .inv-status.low      { background: var(--orange-light); color: var(--orange); }
+    .inv-status.ok       { background: var(--green-light);  color: var(--green); }
+    .inv-edit-btn { margin-top: var(--gap-sm); font-size: 0.75rem; padding: 4px 10px; }
+
+    /* Section panels */
+    .section-panel { display: none; }
+    .section-panel.active { display: block; }
+
+    @media (max-width: 700px) {
+      .inventory-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ── Chart cards — clickable ── */
+    .chart-card {
+      cursor: pointer;
+      transition: box-shadow 0.2s, transform 0.15s;
+    }
+    .chart-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+    .chart-card-hint {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .chart-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .chart-title-text { font-size: 0.82rem; font-weight: 600; }
+
+    /* ── Inline detail sections ── */
+    .detail-section {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--gap-lg);
+      animation: slideDown 0.25s ease;
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .detail-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--gap-lg);
+      padding-bottom: var(--gap-md);
+      border-bottom: 1px solid var(--border);
+    }
+    .detail-summary-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .detail-summary-card {
+      background: var(--bg);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+    }
+    .detail-summary-card .ds-value {
+      font-size: 1.6rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .detail-summary-card .ds-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .detail-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+    }
+    .detail-table th {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 2px solid var(--border);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+    }
+    .detail-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .detail-table tr:last-child td { border-bottom: none; }
+    .detail-table tr:hover td { background: var(--bg); }
+    .highlight-row td { background: #FFF8E1 !important; font-weight: 600; }
+    .detail-section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin: 16px 0 8px;
+    }
+
+    /* Loading */
+    #loadingScreen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      flex-direction: column;
+      gap: var(--gap-md);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .dashboard-layout { grid-template-columns: 1fr; }
+      .dash-sidebar { display: none; }
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .two-col   { grid-template-columns: 1fr; }
+      .dash-body { padding: var(--gap-lg); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Loading -->
+<div id="loadingScreen">
+  <div class="spinner"></div>
+  <p class="text-muted">Loading dashboard…</p>
+</div>
+
+<div class="dashboard-layout" id="dashboardLayout" style="display:none;">
+
+  <!-- ── SIDEBAR ──────────────────────────────────────────── -->
+  <aside class="dash-sidebar">
+    <a href="../index.html" class="dash-brand" style="flex-direction:column;align-items:flex-start;gap:2px;padding-bottom:var(--gap-md);">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <i class="fa-solid fa-hospital" style="color:var(--red);"></i> Life<span>Save</span>
+      </div>
+      <span style="font-size:0.7rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;font-family:var(--font-main);font-weight:500;padding-left:2px;">— Hospital</span>
+    </a>
+
+    <nav class="dash-nav">
+      <div class="nav-section-label">Main</div>
+      <button class="nav-item active" data-section="overview" onclick="showSection('overview')">
+        <span class="nav-icon"><i class="fa-solid fa-house"></i></span> Overview
+      </button>
+      <button class="nav-item" data-section="inventory" onclick="showSection('inventory')">
+        <span class="nav-icon"><i class="fa-solid fa-droplet"></i></span> Blood Inventory
+      </button>
+      <button class="nav-item" data-section="requests" onclick="showSection('requests')">
+        <span class="nav-icon"><i class="fa-solid fa-truck-medical"></i></span> Blood Requests
+      </button>
+      <button class="nav-item" data-section="responses" onclick="showSection('responses')">
+        <span class="nav-icon"><i class="fa-solid fa-hand-holding-heart"></i></span> Donor Responses
+      </button>
+
+      <div class="nav-section-label">Tools</div>
+      <button class="nav-item" data-section="compatibility" onclick="showSection('compatibility')">
+        <span class="nav-icon"><i class="fa-solid fa-magnifying-glass"></i></span> Check Compatibility
+      </button>
+      <button class="nav-item" data-section="allocation" onclick="showSection('allocation')">
+        <span class="nav-icon"><i class="fa-solid fa-brain"></i></span> Smart Allocation
+      </button>
+      <a class="nav-item" href="../pages/nearest-banks.html">
+        <span class="nav-icon"><i class="fa-solid fa-location-dot"></i></span> Find Blood Banks
+      </a>
+      <a class="nav-item" href="../pages/request.html">
+        <span class="nav-icon"><i class="fa-solid fa-circle-plus"></i></span> New Request
+      </a>
+
+      <div class="nav-section-label">Account</div>
+      <button class="nav-item" data-section="profile" onclick="showSection('profile')">
+        <span class="nav-icon"><i class="fa-solid fa-hospital"></i></span> Hospital Profile
+      </button>
+    </nav>
+
+    <div class="dash-footer">
+      <div class="user-info-box">
+        <div class="user-avatar" id="sidebarAvatar">H</div>
+        <div>
+          <div class="user-name-small" id="sidebarName">—</div>
+          <div class="user-role-small">Hospital Admin</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm btn-full" id="logoutBtn">Logout</button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ─────────────────────────────────────────────── -->
+  <div class="dash-main">
+
+    <div class="topbar">
+      <div class="topbar-title" id="topbarTitle">Overview</div>
+      <div class="topbar-right">
+        <a href="../pages/request.html" class="btn btn-primary btn-sm">+ New Request</a>
+      </div>
+    </div>
+
+    <div class="dash-body">
+
+      <!-- ══ OVERVIEW ══ -->
+      <div class="section-panel active" id="section-overview">
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-icon red"><i class="fa-solid fa-heart-pulse"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="statOpen">—</div>
+              <div class="stat-label">Open Requests</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="statFulfilled">—</div>
+              <div class="stat-label">Fulfilled</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon blue"><i class="fa-solid fa-users"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="statResponses">—</div>
+              <div class="stat-label">Donor Responses</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon orange"><i class="fa-solid fa-clock"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="statPending">—</div>
+              <div class="stat-label">Pending</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent requests preview -->
+        <div class="section-header" style="margin-top:var(--gap-lg);">
+          <h3>🚑 Recent Requests</h3>
+          <button class="btn btn-outline btn-sm" onclick="showSection('requests')">View All →</button>
+        </div>
+        <div class="requests-list" id="overviewRequests">
+          <div class="loading-screen"><div class="spinner"></div></div>
+        </div>
+
+        <!-- Charts row -->
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--gap-lg);margin-top:var(--gap-lg);">
+          <div class="card chart-card" id="chartCardStatus" onclick="scrollToDetail('detail-status')" title="Click to see details below">
+            <div class="chart-title-row">
+              <i class="fa-solid fa-clipboard-list" style="color:var(--red);font-size:16px;flex-shrink:0;"></i>
+              <span class="chart-title-text">Request Status</span>
+            </div>
+            <div id="hospStatPie"></div>
+            <div class="chart-card-hint"><i class="fa-solid fa-arrow-down" style="font-size:10px;"></i> Click to view details below</div>
+          </div>
+          <div class="card chart-card" id="chartCardWeekly" onclick="scrollToDetail('detail-weekly')" title="Click to see details below">
+            <div class="chart-title-row">
+              <i class="fa-solid fa-trending-up fa-chart-line" style="color:var(--red);font-size:16px;flex-shrink:0;"></i>
+              <span class="chart-title-text">Requests / Week</span>
+            </div>
+            <div id="hospTrendChart"></div>
+            <div class="chart-card-hint"><i class="fa-solid fa-arrow-down" style="font-size:10px;"></i> Click to view details below</div>
+          </div>
+          <div class="card chart-card" id="chartCardDemand" onclick="scrollToDetail('detail-demand')" title="Click to see details below">
+            <div class="chart-title-row">
+              <i class="fa-solid fa-droplet" style="color:var(--red);font-size:16px;flex-shrink:0;"></i>
+              <span class="chart-title-text">Blood Group Demand</span>
+            </div>
+            <div id="hospDemandBar"></div>
+            <div class="chart-card-hint"><i class="fa-solid fa-arrow-down" style="font-size:10px;"></i> Click to view details below</div>
+          </div>
+        </div>
+
+        <!-- ── DETAIL SECTIONS (shown below charts when clicked) ── -->
+        <div id="detail-status" class="detail-section" style="display:none;margin-top:var(--gap-lg);">
+          <div class="detail-section-header">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <i class="fa-solid fa-clipboard-list" style="color:var(--red);font-size:18px;"></i>
+              <h3 style="font-size:1rem;font-weight:700;">Request Status — Detail View</h3>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="closeDetail('detail-status')"><i class="fa-solid fa-xmark"></i> Close</button>
+          </div>
+          <div class="detail-summary-row">
+            <div class="detail-summary-card">
+              <div class="ds-value" id="dm-total" style="color:var(--ink);">—</div>
+              <div class="ds-label">Total Requests</div>
+            </div>
+            <div class="detail-summary-card">
+              <div class="ds-value" id="dm-open" style="color:var(--orange);">—</div>
+              <div class="ds-label">Open</div>
+            </div>
+            <div class="detail-summary-card">
+              <div class="ds-value" id="dm-fulfilled" style="color:var(--green);">—</div>
+              <div class="ds-label">Fulfilled</div>
+            </div>
+          </div>
+          <div class="detail-section-label">Open Requests</div>
+          <div id="dm-open-list"></div>
+          <div class="detail-section-label" style="margin-top:20px;">Fulfilled Requests</div>
+          <div id="dm-fulfilled-list"></div>
+          <div class="detail-section-label" style="margin-top:20px;">Cancelled Requests</div>
+          <div id="dm-cancelled-list"></div>
+        </div>
+
+        <div id="detail-weekly" class="detail-section" style="display:none;margin-top:var(--gap-lg);">
+          <div class="detail-section-header">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <i class="fa-solid fa-chart-line" style="color:var(--red);font-size:18px;"></i>
+              <h3 style="font-size:1rem;font-weight:700;">Requests / Week — Detail View</h3>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="closeDetail('detail-weekly')"><i class="fa-solid fa-xmark"></i> Close</button>
+          </div>
+          <div class="detail-summary-row">
+            <div class="detail-summary-card">
+              <div class="ds-value" id="dw-this-week" style="color:var(--red);">—</div>
+              <div class="ds-label">This Week</div>
+            </div>
+            <div class="detail-summary-card">
+              <div class="ds-value" id="dw-last-week" style="color:var(--ink);">—</div>
+              <div class="ds-label">Last Week</div>
+            </div>
+            <div class="detail-summary-card">
+              <div class="ds-value" id="dw-avg" style="color:var(--blue);">—</div>
+              <div class="ds-label">Weekly Avg (6w)</div>
+            </div>
+          </div>
+          <div id="dw-large-chart" style="margin-bottom:16px;"></div>
+          <div class="detail-section-label">All Requests by Date</div>
+          <table class="detail-table">
+            <thead>
+              <tr><th>Date</th><th>Patient</th><th>Blood Group</th><th>Units</th><th>Urgency</th><th>Status</th></tr>
+            </thead>
+            <tbody id="dw-table-body"></tbody>
+          </table>
+        </div>
+
+        <div id="detail-demand" class="detail-section" style="display:none;margin-top:var(--gap-lg);">
+          <div class="detail-section-header">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <i class="fa-solid fa-droplet" style="color:var(--red);font-size:18px;"></i>
+              <h3 style="font-size:1rem;font-weight:700;">Blood Group Demand — Detail View</h3>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="closeDetail('detail-demand')"><i class="fa-solid fa-xmark"></i> Close</button>
+          </div>
+          <div id="dd-chart" style="margin-bottom:16px;"></div>
+          <div class="detail-section-label">Demand Breakdown by Blood Group</div>
+          <table class="detail-table">
+            <thead>
+              <tr><th>Blood Group</th><th>Requests</th><th>Units Required</th><th>Most Recent</th></tr>
+            </thead>
+            <tbody id="dd-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+
+      <!-- ══ BLOOD INVENTORY ══ -->
+      <div class="section-panel" id="section-inventory">
+
+        <div class="section-header">
+          <h3>🩸 Blood Inventory Management</h3>
+          <button class="btn btn-primary btn-sm"
+            onclick="showToast('Click Edit on any card to update stock','info')">
+            ℹ️ How to Edit
+          </button>
+        </div>
+
+        <div class="alert alert-info mb-md">
+          ℹ️ Units marked <strong>Critical (≤5)</strong> or <strong>Low (≤20)</strong> are highlighted.
+          Click <strong>Edit</strong> on any card to update your stock.
+        </div>
+
+        <!-- Bar chart -->
+        <div class="card" style="margin-bottom:var(--gap-lg);">
+          <div class="card-title">📊 Stock Levels</div>
+          <div id="invChartHospital"></div>
+        </div>
+
+        <!-- Cards grid -->
+        <div class="inventory-grid" id="hospitalInvGrid">
+          <div class="loading-screen"><div class="spinner"></div></div>
+        </div>
+
+      </div>
+
+
+      <!-- ══ ALL REQUESTS ══ -->
+      <div class="section-panel" id="section-requests">
+        <div class="section-header">
+          <h3>🚑 Blood Requests</h3>
+          <div style="display:flex; gap:var(--gap-sm);">
+            <select id="statusFilter" class="form-select" style="width:140px;"
+              onchange="loadRequests()">
+              <option value="open">Open</option>
+              <option value="fulfilled">Fulfilled</option>
+              <option value="">All</option>
+            </select>
+            <select id="urgencyFilter" class="form-select" style="width:130px;"
+              onchange="loadRequests()">
+              <option value="">All Urgency</option>
+              <option value="critical">Critical</option>
+              <option value="urgent">Urgent</option>
+              <option value="routine">Routine</option>
+            </select>
+          </div>
+        </div>
+        <div class="requests-list" id="allRequests">
+          <div class="loading-screen"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+
+      <!-- ══ DONOR RESPONSES ══ -->
+      <div class="section-panel" id="section-responses">
+        <div class="section-header">
+          <h3>🙋 Donor Responses</h3>
+          <span class="badge badge-blue" id="responsesCount">0 responses</span>
+        </div>
+        <div class="alert alert-info mb-md">
+          ℹ️ These are donors who have offered to donate for your requests.
+          Contact them directly to coordinate.
+        </div>
+        <div id="responsesList">
+          <div class="loading-screen"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+
+      <!-- ══ COMPATIBILITY CHECKER ══ -->
+      <div class="section-panel" id="section-compatibility">
+        <div class="section-header">
+          <h3>🔍 Blood Compatibility Checker</h3>
+        </div>
+        <div class="card" style="max-width:500px;">
+          <p style="margin-bottom:var(--gap-lg); font-size:0.88rem; color:var(--muted);">
+            Check which blood groups are compatible for a patient.
+          </p>
+          <div class="form-group" style="margin-bottom:var(--gap-md);">
+            <label class="form-label">Patient Blood Group</label>
+            <select id="compatGroup" class="form-select" onchange="runCompatCheck()">
+              <option value="">— Select blood group —</option>
+              <option>A+</option><option>A-</option>
+              <option>B+</option><option>B-</option>
+              <option>O+</option><option>O-</option>
+              <option>AB+</option><option>AB-</option>
+            </select>
+          </div>
+          <div id="compatResult" style="display:none;">
+            <hr class="divider" />
+            <div style="margin-bottom:var(--gap-md);">
+              <div class="form-label" style="margin-bottom:var(--gap-sm);">
+                💉 Patient can receive from
+              </div>
+              <div id="receiveFrom" style="display:flex; flex-wrap:wrap; gap:var(--gap-sm);"></div>
+            </div>
+            <div>
+              <div class="form-label" style="margin-bottom:var(--gap-sm);">
+                ✅ Can donate to
+              </div>
+              <div id="donateTo" style="display:flex; flex-wrap:wrap; gap:var(--gap-sm);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- ══ SMART ALLOCATION ══ -->
+      <div class="section-panel" id="section-allocation">
+        <div class="section-header">
+          <h3>🧠 Smart Allocation Engine</h3>
+          <p style="font-size:0.83rem;color:var(--muted);margin-top:4px;">
+            Automatically ranks blood banks, hospitals, and donors for each open request using
+            distance, availability, urgency, and compatibility scoring.
+          </p>
+        </div>
+        <div id="allocationResults">
+          <div class="loading-screen"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+
+      <!-- ══ PROFILE ══ -->
+      <div class="section-panel" id="section-profile">
+        <div class="section-header">
+          <h3>🏥 Hospital Profile</h3>
+        </div>
+        <div class="two-col" style="margin-top:0;">
+          <div class="card" id="profileCard">
+            <div class="loading-screen"><div class="spinner"></div></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Quick Actions</div>
+            <div style="display:flex; flex-direction:column; gap:var(--gap-md);">
+              <a href="../pages/request.html" class="btn btn-primary">🚑 Submit Blood Request</a>
+              <a href="../pages/nearest-banks.html" class="btn btn-outline">
+                📍 Find Nearest Blood Bank
+              </a>
+              <button class="btn btn-ghost" onclick="showSection('responses')">
+                🙋 View Donor Responses
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /dash-body -->
+  </div><!-- /dash-main -->
+</div><!-- /dashboard-layout -->
+
+<!-- ══ EDIT INVENTORY MODAL ══ -->
+<div class="modal-overlay" id="hospInvModal">
+  <div class="modal-box" style="max-width:400px;">
+    <div class="modal-header">
+      <h3>✏️ Edit Stock — <span id="hospInvGroup">—</span></h3>
+      <button class="modal-close" onclick="closeModal('hospInvModal')">✕</button>
+    </div>
+    <input type="hidden" id="hospInvGroupKey" />
+    <div style="background:var(--bg);border-radius:var(--radius-md);padding:var(--gap-md);margin-bottom:var(--gap-lg);">
+      <div style="display:flex;justify-content:space-between;font-size:0.88rem;">
+        <span style="color:var(--muted);">Current Stock</span>
+        <strong id="hospInvCurrent">—</strong>
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:var(--gap-md);">
+      <label class="form-label">Action</label>
+      <select id="hospInvAction" class="form-select">
+        <option value="set">Set to exact amount</option>
+        <option value="add">Add units</option>
+        <option value="remove">Remove units</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom:var(--gap-lg);">
+      <label class="form-label">Units</label>
+      <input type="number" id="hospInvUnits" class="form-input" min="0" placeholder="0" />
+    </div>
+    <div style="display:flex;gap:var(--gap-md);">
+      <button class="btn btn-primary btn-full" id="hospInvSaveBtn"
+        onclick="confirmHospInvEdit()">Save Changes</button>
+      <button class="btn btn-ghost" onclick="closeModal('hospInvModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="hospital-dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NGO Dashboard — LifeSave Optimizer</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🤝</text></svg>" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles/main.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    :root {
+      --ngo-teal:   #0D7A6B;
+      --ngo-light:  #E6F4F2;
+      --ngo-border: #B2DDD8;
+    }
+
+    body { background: var(--bg); }
+
+    .dashboard-layout {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar ── */
+    .dash-sidebar {
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: var(--gap-lg) 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .dash-brand {
+      font-family: var(--font-brand);
+      font-size: 1.3rem;
+      letter-spacing: 2px;
+      color: var(--ink);
+      padding: 0 var(--gap-lg) var(--gap-lg);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: var(--gap-md);
+      display: flex;
+      align-items: center;
+      gap: var(--gap-sm);
+      text-decoration: none;
+    }
+    .dash-brand span { color: var(--ngo-teal); }
+    .dash-nav { flex: 1; padding: 0 var(--gap-sm); }
+    .nav-section-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      padding: var(--gap-sm) var(--gap-md);
+      margin-top: var(--gap-sm);
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: var(--gap-sm);
+      padding: 10px var(--gap-md);
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--ink-light);
+      cursor: pointer;
+      transition: all 0.15s;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      text-decoration: none;
+      position: relative;
+    }
+    .nav-item:hover  { background: var(--bg); color: var(--ink); }
+    .nav-item.active { background: var(--ngo-light); color: var(--ngo-teal); font-weight: 600; }
+    .nav-item .nav-icon { font-size: 1rem; width: 20px; text-align: center; }
+    .nav-badge {
+      margin-left: auto;
+      background: var(--red);
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 10px;
+      min-width: 18px;
+      text-align: center;
+    }
+    .dash-footer {
+      padding: var(--gap-md) var(--gap-lg);
+      border-top: 1px solid var(--border);
+    }
+    .user-info-box {
+      display: flex;
+      align-items: center;
+      gap: var(--gap-sm);
+      margin-bottom: var(--gap-sm);
+    }
+    .user-avatar {
+      width: 34px; height: 34px;
+      background: var(--ngo-teal);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+    .user-name-small { font-size: 0.85rem; font-weight: 600; }
+    .user-role-small { font-size: 0.72rem; color: var(--muted); }
+
+    /* ── Main ── */
+    .dash-main { display: flex; flex-direction: column; }
+    .topbar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 0 var(--gap-xl);
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .topbar-title { font-size: 1rem; font-weight: 700; }
+    .topbar-right { display: flex; align-items: center; gap: var(--gap-md); }
+    .dash-body { padding: var(--gap-xl); flex: 1; }
+
+    /* ── Stat cards ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--gap-md);
+      margin-bottom: var(--gap-xl);
+    }
+    .stat-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--gap-md) var(--gap-lg);
+      display: flex;
+      align-items: center;
+      gap: var(--gap-md);
+    }
+    .stat-icon {
+      width: 44px; height: 44px;
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+    .stat-icon.teal   { background: var(--ngo-light); }
+    .stat-icon.red    { background: var(--red-light); }
+    .stat-icon.green  { background: var(--green-light); }
+    .stat-icon.orange { background: var(--orange-light); }
+    .stat-value { font-size: 1.6rem; font-weight: 700; line-height: 1; }
+    .stat-label { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
+
+    /* ── Section panels ── */
+    .section-panel { display: none; }
+    .section-panel.active { display: block; }
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--gap-md);
+    }
+    .section-header h3 { font-size: 1rem; font-weight: 700; }
+
+    /* ── Requests table ── */
+    .req-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .req-table th {
+      background: var(--bg);
+      padding: 10px 14px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .req-table td {
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .req-table tr:last-child td { border-bottom: none; }
+    .req-table tr:hover td { background: var(--bg); }
+    .req-table tr.critical td { border-left: 3px solid var(--red); }
+    .req-table tr.urgent   td { border-left: 3px solid var(--orange); }
+    .req-table tr.routine  td { border-left: 3px solid var(--green); }
+
+    /* Blood pill */
+    .blood-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px; height: 38px;
+      background: var(--red-light);
+      color: var(--red);
+      font-weight: 800;
+      font-size: 0.78rem;
+      border-radius: 50%;
+      border: 2px solid rgba(200,16,46,0.2);
+    }
+
+    /* Urgency badges */
+    .urg-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .urg-badge.critical { background: var(--red-light);    color: var(--red);    }
+    .urg-badge.urgent   { background: var(--orange-light); color: var(--orange); }
+    .urg-badge.routine  { background: var(--green-light);  color: var(--green);  }
+
+    /* Status badges */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .status-badge.willing    { background: var(--green-light);  color: var(--green);  }
+    .status-badge.pending    { background: var(--orange-light); color: var(--orange); }
+    .status-badge.contacted  { background: #EEF2FF; color: #4338CA; }
+    .status-badge.eligible   { background: var(--green-light);  color: var(--green);  }
+    .status-badge.ineligible { background: #F5F5F5; color: var(--muted); }
+
+    /* Action buttons inline */
+    .action-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* ── Donation Drive form card ── */
+    .drive-form {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--gap-xl);
+      max-width: 600px;
+    }
+    .drive-form .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--gap-md);
+    }
+
+    /* ── Drive cards ── */
+    .drive-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px,1fr));
+      gap: var(--gap-md);
+      margin-top: var(--gap-lg);
+    }
+    .drive-card {
+      background: var(--white);
+      border: 1px solid var(--ngo-border);
+      border-top: 4px solid var(--ngo-teal);
+      border-radius: var(--radius-lg);
+      padding: var(--gap-md) var(--gap-lg);
+    }
+    .drive-card-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 6px; }
+    .drive-card-meta  { font-size: 0.8rem; color: var(--muted); line-height: 1.8; }
+
+    /* ── Notification panel ── */
+    .notif-list { display: flex; flex-direction: column; gap: 8px; }
+    .notif-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px var(--gap-md);
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+    }
+    .notif-item.critical { border-left: 3px solid var(--red); }
+    .notif-item.info     { border-left: 3px solid var(--ngo-teal); }
+    .notif-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+    .notif-text { flex: 1; }
+    .notif-text strong { display: block; font-weight: 600; }
+    .notif-time { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    /* ── Two-col layout ── */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--gap-lg);
+    }
+
+    /* ── Loading ── */
+    #loadingScreen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      flex-direction: column;
+      gap: var(--gap-md);
+    }
+
+    /* ── Empty state ── */
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: var(--muted);
+    }
+    .empty-state .empty-icon { font-size: 2.5rem; margin-bottom: 10px; }
+
+    /* ── Profile fields ── */
+    .profile-field {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    .profile-field:last-child { border-bottom: none; }
+    .field-label { color: var(--muted); font-size: 0.8rem; }
+    .field-value { font-weight: 600; }
+
+    /* ── Teal btn override for NGO ── */
+    .btn-teal {
+      background: var(--ngo-teal);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn-teal:hover { opacity: 0.88; }
+    .btn-teal.sm { padding: 5px 12px; font-size: 0.78rem; }
+
+    @media (max-width: 900px) {
+      .dashboard-layout { grid-template-columns: 1fr; }
+      .dash-sidebar { display: none; }
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .two-col { grid-template-columns: 1fr; }
+      .dash-body { padding: var(--gap-lg); }
+      .drive-form .form-row { grid-template-columns: 1fr; }
+      .req-table { font-size: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Loading -->
+<div id="loadingScreen">
+  <div class="spinner"></div>
+  <p class="text-muted">Loading NGO Dashboard…</p>
+</div>
+
+<div class="dashboard-layout" id="dashboardLayout" style="display:none;">
+
+  <!-- ── SIDEBAR ─────────────────────────────────────────── -->
+  <aside class="dash-sidebar">
+    <a href="../index.html" class="dash-brand" style="flex-direction:column;align-items:flex-start;gap:2px;padding-bottom:var(--gap-md);">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <i class="fa-solid fa-handshake-angle" style="color:var(--red);"></i> Life<span>Save</span>
+      </div>
+      <span style="font-size:0.7rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;font-family:var(--font-main);font-weight:500;padding-left:2px;">— NGO</span>
+    </a>
+
+    <nav class="dash-nav">
+      <div class="nav-section-label">Main</div>
+      <button class="nav-item active" data-section="overview" onclick="showSection('overview')">
+        <span class="nav-icon"><i class="fa-solid fa-house"></i></span> Overview
+      </button>
+      <button class="nav-item" data-section="requests" onclick="showSection('requests')">
+        <span class="nav-icon"><i class="fa-solid fa-truck-medical"></i></span> Blood Requests
+        <span class="nav-badge" id="reqBadge" style="display:none;">0</span>
+      </button>
+      <button class="nav-item" data-section="responses" onclick="showSection('responses')">
+        <span class="nav-icon"><i class="fa-solid fa-hand"></i></span> Donor Responses
+        <span class="nav-badge" id="respBadge" style="display:none;">0</span>
+      </button>
+
+      <div class="nav-section-label">Coordination</div>
+      <button class="nav-item" data-section="drives" onclick="showSection('drives')">
+        <span class="nav-icon"><i class="fa-solid fa-calendar-days"></i></span> Donation Drives
+      </button>
+      <button class="nav-item" data-section="donors" onclick="showSection('donors')">
+        <span class="nav-icon"><i class="fa-solid fa-people-group"></i></span> Donor Network
+      </button>
+
+      <div class="nav-section-label">Info</div>
+      <button class="nav-item" data-section="notifications" onclick="showSection('notifications')">
+        <span class="nav-icon"><i class="fa-solid fa-bell"></i></span> Notifications
+        <span class="nav-badge" id="notifBadge" style="display:none;">0</span>
+      </button>
+      <button class="nav-item" data-section="profile" onclick="showSection('profile')">
+        <span class="nav-icon"><i class="fa-solid fa-id-card"></i></span> Profile
+      </button>
+    </nav>
+
+    <div class="dash-footer">
+      <div class="user-info-box">
+        <div class="user-avatar" id="sidebarAvatar">?</div>
+        <div>
+          <div class="user-name-small" id="sidebarName">—</div>
+          <div class="user-role-small">🤝 NGO / Society</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm btn-full" id="logoutBtn">Logout</button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ──────────────────────────────────────────────── -->
+  <div class="dash-main">
+    <div class="topbar">
+      <div class="topbar-title" id="topbarTitle">Overview</div>
+      <div class="topbar-right">
+        <button class="btn-teal" onclick="showSection('drives')">+ New Drive</button>
+      </div>
+    </div>
+
+    <div class="dash-body">
+
+      <!-- ══ OVERVIEW ══════════════════════════════════════════ -->
+      <div class="section-panel active" id="section-overview">
+
+        <!-- Stats -->
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-icon red"><i class="fa-solid fa-truck-medical"></i></div>
+            <div>
+              <div class="stat-value" id="statRequests">—</div>
+              <div class="stat-label">Active Requests Near You</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon teal"><i class="fa-solid fa-people-group"></i></div>
+            <div>
+              <div class="stat-value" id="statDonors">—</div>
+              <div class="stat-label">Donors Available</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green"><i class="fa-solid fa-hand"></i></div>
+            <div>
+              <div class="stat-value" id="statResponded">—</div>
+              <div class="stat-label">Donors Responded Today</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon orange"><i class="fa-solid fa-calendar-days"></i></div>
+            <div>
+              <div class="stat-value" id="statDrives">—</div>
+              <div class="stat-label">Donation Drives Organised</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Requests preview -->
+        <div class="section-header">
+          <h3>🚑 Nearby Blood Requests</h3>
+          <button class="btn btn-outline btn-sm" onclick="showSection('requests')">View All →</button>
+        </div>
+        <div id="overviewRequests">
+          <div class="empty-state"><div class="spinner"></div></div>
+        </div>
+
+        <!-- Quick Notifications -->
+        <div class="section-header" style="margin-top:var(--gap-xl);">
+          <h3>🔔 Recent Notifications</h3>
+          <button class="btn btn-outline btn-sm" onclick="showSection('notifications')">All →</button>
+        </div>
+        <div id="overviewNotifs">
+          <div class="empty-state"><div class="spinner"></div></div>
+        </div>
+
+        <!-- NGO Analytics Charts -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--gap-lg);margin-top:var(--gap-xl);">
+          <div class="card">
+            <div class="card-title" style="font-size:0.85rem;">📈 Donor Growth (Monthly)</div>
+            <p style="font-size:0.75rem;color:var(--muted);margin-bottom:8px;">New donors registered per month</p>
+            <div id="ngoGrowthChart"></div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="font-size:0.85rem;">📅 Blood Drives by City</div>
+            <p style="font-size:0.75rem;color:var(--muted);margin-bottom:8px;">Drives organized per city</p>
+            <div id="ngoDrivesBar"></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:var(--gap-lg);">
+          <div class="card-title" style="font-size:0.85rem;">🗺️ Donor Availability Heatmap</div>
+          <p style="font-size:0.75rem;color:var(--muted);margin-bottom:8px;">Cities with most available donors — darker red = more donors</p>
+          <div id="ngoDonorHeatmap"></div>
+        </div>
+
+      </div>
+
+
+      <!-- ══ BLOOD REQUESTS ══════════════════════════════════ -->
+      <div class="section-panel" id="section-requests">
+        <div class="section-header">
+          <h3>🚑 Nearby Blood Requests</h3>
+          <span style="font-size:0.8rem;color:var(--muted);">Within 50 km · Sorted by urgency</span>
+        </div>
+        <div class="alert alert-info mb-md">
+          📍 Only hospital name, blood group, units and urgency are shown — patient details are kept private.
+        </div>
+        <div id="requestsTable">
+          <div class="empty-state"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+
+      <!-- ══ DONOR RESPONSES ═════════════════════════════════ -->
+      <div class="section-panel" id="section-responses">
+        <div class="section-header">
+          <h3>👋 Donor Volunteer Responses</h3>
+          <select id="respStatusFilter" class="form-select" style="width:150px;" onchange="loadDonorResponses()">
+            <option value="">All Statuses</option>
+            <option value="willing">Willing to Donate</option>
+            <option value="contacted">Contacted</option>
+            <option value="pending">Pending</option>
+          </select>
+        </div>
+        <div class="alert alert-info mb-md">
+          Donors who responded after you sent notifications will appear here. Contact them to guide them to the nearest blood bank.
+        </div>
+        <div id="responsesTable">
+          <div class="empty-state"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+
+      <!-- ══ DONATION DRIVES ═════════════════════════════════ -->
+      <div class="section-panel" id="section-drives">
+        <div class="two-col" style="align-items:start;">
+
+          <!-- Form -->
+          <div class="drive-form">
+            <h3 style="margin-bottom:var(--gap-lg);font-size:1rem;">🏕️ Organise a Blood Donation Camp</h3>
+
+            <div class="form-group">
+              <label class="form-label">Camp Name / Title *</label>
+              <input type="text" id="driveName" class="form-input" placeholder="e.g. World Blood Donor Day Camp" />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Date *</label>
+                <input type="date" id="driveDate" class="form-input" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Start Time *</label>
+                <input type="time" id="driveStartTime" class="form-input" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">End Time</label>
+                <input type="time" id="driveEndTime" class="form-input" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Venue / Address *</label>
+                <input type="text" id="driveLocation" class="form-input" placeholder="e.g. Town Hall, MG Road" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">City *</label>
+                <input type="text" id="driveCity" class="form-input" placeholder="e.g. Hyderabad" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">District</label>
+                <input type="text" id="driveDistrict" class="form-input" placeholder="e.g. Hyderabad" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">State</label>
+                <input type="text" id="driveState" class="form-input" placeholder="e.g. Telangana" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Partner Blood Bank</label>
+                <input type="text" id="drivePartner" class="form-input" placeholder="Partner name (optional)" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Blood Groups Needed</label>
+                <select id="driveBloodGroups" class="form-select" multiple style="height:80px;">
+                  <option>A+</option><option>A-</option>
+                  <option>B+</option><option>B-</option>
+                  <option>O+</option><option>O-</option>
+                  <option>AB+</option><option>AB-</option>
+                </select>
+                <div style="font-size:0.72rem;color:var(--muted);margin-top:4px;">Hold Ctrl/Cmd to select multiple</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Target Donors</label>
+                <input type="number" id="driveTarget" class="form-input" placeholder="50" min="1" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Description / Notes</label>
+              <textarea id="driveNotes" class="form-input" rows="2" placeholder="Any additional info for participants…"></textarea>
+            </div>
+
+            <button class="btn-teal" style="width:100%;padding:12px;" onclick="submitDrive()">
+              🏕️ Schedule Camp
+            </button>
+          </div>
+
+          <!-- Upcoming drives list + RSVP viewer -->
+          <div>
+            <h3 style="font-size:1rem;margin-bottom:var(--gap-md);">Your Scheduled Camps</h3>
+            <div id="drivesList">
+              <div class="empty-state"><div class="spinner"></div></div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RSVP list for selected camp -->
+        <div id="campRsvpSection" style="display:none; margin-top:var(--gap-xl);">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--gap-md);">
+            <h3 style="font-size:1rem;">👥 RSVPs for: <span id="campRsvpTitle" style="color:var(--ngo-teal);">—</span></h3>
+            <button class="btn btn-ghost btn-sm" onclick="document.getElementById('campRsvpSection').style.display='none'">✕ Close</button>
+          </div>
+          <div id="campRsvpList"></div>
+        </div>
+
+      </div>
+
+
+      <!-- ══ DONOR NETWORK ═══════════════════════════════════ -->
+      <div class="section-panel" id="section-donors">
+        <div class="section-header">
+          <h3>👥 Donor Network</h3>
+          <div style="display:flex;gap:var(--gap-sm);">
+            <select id="donorGroupFilter" class="form-select" style="width:120px;" onchange="loadDonorNetwork()">
+              <option value="">All Groups</option>
+              <option>A+</option><option>A-</option>
+              <option>B+</option><option>B-</option>
+              <option>O+</option><option>O-</option>
+              <option>AB+</option><option>AB-</option>
+            </select>
+            <select id="donorAvailFilter" class="form-select" style="width:140px;" onchange="loadDonorNetwork()">
+              <option value="">All Donors</option>
+              <option value="eligible">Eligible Only</option>
+              <option value="ineligible">Not Eligible</option>
+            </select>
+          </div>
+        </div>
+        <div id="donorNetworkTable">
+          <div class="empty-state"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+
+      <!-- ══ NOTIFICATIONS ═══════════════════════════════════ -->
+      <div class="section-panel" id="section-notifications">
+        <div class="section-header">
+          <h3>🔔 Notifications</h3>
+          <button class="btn btn-outline btn-sm" onclick="markAllRead()">Mark All Read</button>
+        </div>
+        <div id="notifList">
+          <div class="empty-state"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+
+      <!-- ══ PROFILE ════════════════════════════════════════ -->
+      <div class="section-panel" id="section-profile">
+        <div class="section-header">
+          <h3>🤝 NGO Profile</h3>
+        </div>
+        <div class="two-col" style="align-items:start;">
+          <div class="card">
+            <div class="card-title">Organisation Details</div>
+            <div id="profileFields" style="margin-top:12px;">
+              <div class="empty-state"><div class="spinner"></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Quick Actions</div>
+            <div style="display:flex;flex-direction:column;gap:var(--gap-md);margin-top:var(--gap-md);">
+              <button class="btn-teal" onclick="showSection('requests')">🚑 View Nearby Requests</button>
+              <button class="btn btn-outline" onclick="showSection('drives')">📅 Schedule a Drive</button>
+              <button class="btn btn-outline" onclick="showSection('donors')">👥 Browse Donor Network</button>
+              <button class="btn btn-ghost" onclick="showSection('responses')">👋 Check Donor Responses</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /dash-body -->
+  </div><!-- /dash-main -->
+</div><!-- /dashboard-layout -->
+
+
+<!-- ══ NOTIFY DONORS MODAL ════════════════════════════════════ -->
+<div class="modal-overlay" id="notifyModal">
+  <div class="modal-box" style="max-width:440px;position:relative;">
+    <button class="modal-close" onclick="closeModal('notifyModal')" style="position:absolute;top:16px;right:18px;">✕</button>
+    <h3 style="margin-bottom:var(--gap-md);">📣 Notify Eligible Donors</h3>
+    <div style="background:var(--bg);border-radius:var(--radius-md);padding:var(--gap-md);margin-bottom:var(--gap-lg);font-size:0.88rem;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div><span style="color:var(--muted);font-size:0.78rem;">Hospital</span><br/><strong id="notifyHospital">—</strong></div>
+        <div><span style="color:var(--muted);font-size:0.78rem;">Blood Group</span><br/><strong id="notifyBlood" style="color:var(--red);font-size:1.1rem;">—</strong></div>
+        <div><span style="color:var(--muted);font-size:0.78rem;">Units Needed</span><br/><strong id="notifyUnits">—</strong></div>
+        <div><span style="color:var(--muted);font-size:0.78rem;">Urgency</span><br/><strong id="notifyUrgency">—</strong></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Custom Message (optional)</label>
+      <textarea id="notifyMessage" class="form-input" rows="3"
+        placeholder="We urgently need blood donors near Apollo Hospital…"></textarea>
+    </div>
+    <p style="font-size:0.8rem;color:var(--muted);margin-bottom:var(--gap-lg);">
+      This will flag all eligible donors in your network for contact and log the outreach in Firestore.
+    </p>
+    <div style="display:flex;gap:var(--gap-md);">
+      <button class="btn-teal" style="flex:1;padding:10px;" onclick="confirmNotify()">📣 Send Notifications</button>
+      <button class="btn btn-ghost" onclick="closeModal('notifyModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══ DONOR CONTACT MODAL ════════════════════════════════════ -->
+<div class="modal-overlay" id="contactModal">
+  <div class="modal-box" style="max-width:400px;position:relative;">
+    <button class="modal-close" onclick="closeModal('contactModal')" style="position:absolute;top:16px;right:18px;">✕</button>
+    <h3 style="margin-bottom:var(--gap-lg);">📞 Contact Donor</h3>
+    <div id="contactDonorInfo" style="background:var(--bg);border-radius:var(--radius-md);padding:var(--gap-md);margin-bottom:var(--gap-lg);font-size:0.88rem;"></div>
+    <div style="display:flex;flex-direction:column;gap:var(--gap-md);">
+      <button class="btn-teal" id="contactCallBtn">📞 Call Donor</button>
+      <button class="btn btn-outline" onclick="guideDonor()">🗺️ Guide to Nearest Blood Bank</button>
+      <button class="btn btn-ghost" onclick="closeModal('contactModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="ngo-dashboard.js"></script>
+</body>
+</html>

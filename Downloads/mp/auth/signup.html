@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up — LifeSave Optimizer</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🩸</text></svg>" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles/main.css" />
+  <style>
+
+    body { background: var(--bg); }
+
+    /* ── Page layout ── */
+    .signup-page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      padding: var(--gap-lg);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .sidebar-brand {
+      font-family: var(--font-brand);
+      font-size: 1.3rem;
+      letter-spacing: 2px;
+      color: var(--ink);
+      margin-bottom: var(--gap-xl);
+      display: flex;
+      align-items: center;
+      gap: var(--gap-sm);
+      text-decoration: none;
+    }
+
+    .sidebar-brand span { color: var(--red); }
+
+    .sidebar-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: var(--gap-md);
+    }
+
+    /* Step list */
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .step-row {
+      display: flex;
+      align-items: center;
+      gap: var(--gap-md);
+      padding: 10px var(--gap-sm);
+      border-radius: var(--radius-md);
+    }
+
+    .step-row.active   { background: var(--red-light); }
+    .step-row.done     { opacity: 0.7; }
+    .step-row.upcoming { opacity: 0.4; }
+
+    .step-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      border: 2px solid var(--border);
+      color: var(--muted);
+    }
+
+    .step-row.active   .step-circle { background: var(--red); color: #fff; border-color: var(--red); }
+    .step-row.done     .step-circle { background: var(--green); color: #fff; border-color: var(--green); }
+
+    .step-info .step-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .step-info .step-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .sidebar-hint {
+      margin-top: auto;
+      padding: var(--gap-md);
+      background: var(--red-light);
+      border: 1px solid var(--red-border);
+      border-radius: var(--radius-md);
+      font-size: 0.78rem;
+      color: var(--red);
+      line-height: 1.6;
+    }
+
+    /* ── Main content area ── */
+    .main-area {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top progress bar */
+    .top-progress {
+      height: 4px;
+      background: var(--border);
+    }
+
+    .top-progress-fill {
+      height: 100%;
+      background: var(--red);
+      transition: width 0.4s ease;
+      width: 25%;
+    }
+
+    .main-content {
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: var(--gap-xl);
+    }
+
+    .form-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: var(--gap-xl);
+      width: 100%;
+      max-width: 600px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .form-card-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .form-card-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: var(--gap-xl);
+    }
+
+    /* Step panels */
+    .step-panel { display: none; }
+    .step-panel.active { display: block; }
+
+    /* Type selector cards (Step 1) */
+    .type-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--gap-md);
+      margin-bottom: var(--gap-lg);
+    }
+
+    .type-card {
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--gap-lg);
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .type-card:hover { border-color: var(--red); }
+
+    .type-card.selected {
+      border-color: var(--red);
+      background: var(--red-light);
+    }
+
+    .type-card .type-icon {
+      font-size: 2rem;
+      margin-bottom: var(--gap-sm);
+    }
+
+    .type-card .type-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+
+    .type-card .type-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Form grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--gap-md);
+    }
+
+    .form-grid .span-2 { grid-column: 1 / -1; }
+
+    /* Password strength */
+    .pw-strength-bar {
+      height: 3px;
+      background: var(--border);
+      border-radius: 3px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .pw-strength-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.3s, background 0.3s;
+      width: 0%;
+    }
+
+    .pw-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Navigation buttons */
+    .step-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: var(--gap-xl);
+      padding-top: var(--gap-lg);
+      border-top: 1px solid var(--border);
+    }
+
+    /* Inventory grid (blood bank) */
+    .inventory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--gap-sm);
+    }
+
+    .inv-item {
+      background: #fafafa;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: var(--gap-sm);
+      text-align: center;
+    }
+
+    .inv-item label {
+      display: block;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--red);
+      margin-bottom: 4px;
+    }
+
+    .inv-item input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px;
+      font-size: 0.85rem;
+      text-align: center;
+      outline: none;
+    }
+
+    .inv-item input:focus { border-color: var(--red); }
+
+    /* Success screen */
+    .success-screen {
+      display: none;
+      text-align: center;
+      padding: var(--gap-xl);
+    }
+
+    .success-screen.show { display: block; }
+
+    .success-icon {
+      font-size: 4rem;
+      margin-bottom: var(--gap-md);
+      animation: pop 0.5s ease;
+    }
+
+    @keyframes pop {
+      0%   { transform: scale(0.5); opacity: 0; }
+      80%  { transform: scale(1.15); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .success-id {
+      display: inline-block;
+      background: var(--red-light);
+      color: var(--red);
+      border: 1px solid var(--red-border);
+      border-radius: var(--radius-md);
+      padding: 6px 18px;
+      font-weight: 700;
+      font-size: 1rem;
+      margin: var(--gap-md) 0;
+      letter-spacing: 2px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .signup-page { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .main-content { padding: var(--gap-lg); }
+      .form-grid { grid-template-columns: 1fr; }
+      .type-grid { grid-template-columns: 1fr 1fr; }
+      .inventory-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="signup-page">
+
+  <!-- ── SIDEBAR ────────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <a href="../index.html" class="sidebar-brand">🩸 Life<span>Save</span></a>
+
+    <div class="sidebar-title">Registration Steps</div>
+
+    <div class="step-list" id="stepList">
+      <!-- Built by JS -->
+    </div>
+
+    <div class="sidebar-hint" id="sidebarHint">
+      Select your account type to get started.
+    </div>
+  </aside>
+
+
+  <!-- ── MAIN AREA ──────────────────────────────────────────── -->
+  <div class="main-area">
+
+    <!-- Progress bar -->
+    <div class="top-progress">
+      <div class="top-progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="main-content">
+      <div class="form-card" id="formCard">
+
+        <!-- ══ STEP 1: Account Type ══ -->
+        <div class="step-panel active" id="panel-1">
+          <div class="form-card-title">Who are you?</div>
+          <div class="form-card-desc">Select your account type to continue</div>
+
+          <div class="type-grid">
+            <div class="type-card" data-type="individual" onclick="selectType(this)">
+              <div class="type-icon">🧑</div>
+              <div class="type-name">Individual Donor</div>
+              <div class="type-desc">Register as a blood donor</div>
+            </div>
+            <div class="type-card" data-type="hospital" onclick="selectType(this)">
+              <div class="type-icon">🏥</div>
+              <div class="type-name">Hospital</div>
+              <div class="type-desc">Register your hospital</div>
+            </div>
+            <div class="type-card" data-type="bloodbank" onclick="selectType(this)">
+              <div class="type-icon">🩸</div>
+              <div class="type-name">Blood Bank</div>
+              <div class="type-desc">Register your blood bank</div>
+            </div>
+            <div class="type-card" data-type="society" onclick="selectType(this)">
+              <div class="type-icon">🤝</div>
+              <div class="type-name">NGO / Society</div>
+              <div class="type-desc">Register your organisation</div>
+            </div>
+          </div>
+
+          <div class="step-nav">
+            <a href="../index.html" class="btn btn-ghost">← Back to Home</a>
+            <button class="btn btn-primary" id="nextBtn1" onclick="goStep(2)" disabled>
+              Continue →
+            </button>
+          </div>
+        </div>
+
+
+        <!-- ══ STEP 2: Account Credentials ══ -->
+        <div class="step-panel" id="panel-2">
+          <div class="form-card-title">Create Your Account</div>
+          <div class="form-card-desc">Set up your login credentials</div>
+
+          <div class="form-grid">
+            <div class="form-group span-2">
+              <label class="form-label">Full Name *</label>
+              <input type="text" id="fullName" class="form-input" placeholder="e.g. Priya Sharma" />
+            </div>
+            <div class="form-group span-2">
+              <label class="form-label">Email Address *</label>
+              <input type="email" id="email" class="form-input" placeholder="you@example.com" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone Number *</label>
+              <input type="tel" id="phone" class="form-input" placeholder="+91 98765 43210" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password *</label>
+              <input type="password" id="password" class="form-input" placeholder="Min 8 characters" />
+              <div class="pw-strength-bar"><div class="pw-strength-fill" id="pwFill"></div></div>
+              <div class="pw-hint" id="pwHint">At least 8 characters</div>
+            </div>
+            <div class="form-group span-2">
+              <label class="form-label">Confirm Password *</label>
+              <input type="password" id="confirmPassword" class="form-input" placeholder="Re-enter password" />
+            </div>
+          </div>
+
+          <div class="step-nav">
+            <button class="btn btn-ghost" onclick="goStep(1)">← Back</button>
+            <button class="btn btn-primary" id="nextBtn2" onclick="handleStep2()">
+              Create Account →
+            </button>
+          </div>
+        </div>
+
+
+        <!-- ══ STEP 3: Profile Details ══ -->
+        <div class="step-panel" id="panel-3">
+          <div class="form-card-title" id="step3Title">Your Details</div>
+          <div class="form-card-desc" id="step3Desc">Fill in your profile information</div>
+
+          <div id="step3FormContainer">
+            <!-- Dynamically loaded based on account type -->
+          </div>
+
+          <div class="step-nav">
+            <button class="btn btn-ghost" onclick="goStep(2)">← Back</button>
+            <button class="btn btn-primary" onclick="goStep(4)">Continue →</button>
+          </div>
+        </div>
+
+
+        <!-- ══ STEP 4: Location ══ -->
+        <div class="step-panel" id="panel-4">
+          <div class="form-card-title">Location</div>
+          <div class="form-card-desc">We use this to match you with nearby donors or requests</div>
+
+          <div class="form-grid">
+            <div class="form-group span-2">
+              <label class="form-label">Full Address</label>
+              <input type="text" id="fullAddress" class="form-input" placeholder="House/Building, Street, Area" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">City *</label>
+              <input type="text" id="city" class="form-input" placeholder="e.g. Hyderabad" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">District *</label>
+              <input type="text" id="district" class="form-input" placeholder="e.g. Hyderabad" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">State *</label>
+              <input type="text" id="state" class="form-input" placeholder="e.g. Telangana" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Pincode</label>
+              <input type="text" id="pincode" class="form-input" placeholder="500001" maxlength="6" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Country</label>
+              <input type="text" id="country" class="form-input" value="India" />
+            </div>
+          </div>
+
+          <div id="geoStatus" style="font-size:0.8rem; color:var(--muted); margin-top:var(--gap-sm);"></div>
+
+          <div class="step-nav">
+            <button class="btn btn-ghost" onclick="goStep(3)">← Back</button>
+            <button class="btn btn-primary btn-lg" id="submitBtn" onclick="submitForm()">
+              Complete Registration ✓
+            </button>
+          </div>
+        </div>
+
+      </div><!-- /form-card -->
+
+      <!-- ══ SUCCESS SCREEN ══ -->
+      <div class="success-screen" id="successScreen">
+        <div class="success-icon" id="successIcon">🎉</div>
+        <h2 id="successTitle">Registration Complete!</h2>
+        <p id="successMsg" style="color:var(--muted); margin: var(--gap-md) 0; max-width:420px; margin-left:auto; margin-right:auto;"></p>
+        <div class="success-id" id="successId"></div>
+        <br/><br/>
+        <button class="btn btn-primary btn-lg" onclick="goToDashboard()">
+          Go to My Dashboard →
+        </button>
+        <br/><br/>
+        <a href="../index.html" class="btn btn-ghost">Back to Home</a>
+      </div>
+
+    </div><!-- /main-content -->
+  </div><!-- /main-area -->
+
+</div><!-- /signup-page -->
+
+<script type="module" src="signup.js"></script>
+</body>
+</html>

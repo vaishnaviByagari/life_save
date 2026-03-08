@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find Donors — LifeSave Optimizer</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🧑</text></svg>" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles/main.css" />
+  <style>
+    body { background: var(--bg); }
+
+    /* ── Page header ── */
+    .page-hero {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: var(--gap-xl) var(--gap-xl);
+    }
+
+    .page-hero-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--gap-lg);
+      flex-wrap: wrap;
+    }
+
+    .page-hero h1 {
+      font-size: 1.6rem;
+      margin-bottom: 6px;
+    }
+
+    .page-hero p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: var(--gap-lg);
+    }
+
+    .hero-stat .stat-num {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--red);
+    }
+
+    .hero-stat .stat-lbl {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* ── Main layout ── */
+    .page-wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: var(--gap-xl);
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: var(--gap-lg);
+      align-items: start;
+    }
+
+    /* ── Filter sidebar ── */
+    .filter-sidebar {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: var(--gap-lg);
+      position: sticky;
+      top: var(--gap-lg);
+    }
+
+    .filter-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: var(--gap-md);
+    }
+
+    .filter-section {
+      margin-bottom: var(--gap-lg);
+      padding-bottom: var(--gap-lg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .filter-section:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .filter-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: var(--gap-sm);
+      display: block;
+    }
+
+    /* Blood group grid for filter */
+    .bg-filter-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .bg-filter-btn {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 4px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--white);
+      transition: all 0.15s;
+    }
+
+    .bg-filter-btn:hover  { border-color: var(--red); color: var(--red); }
+    .bg-filter-btn.active { background: var(--red); border-color: var(--red); color: #fff; }
+
+    /* ── Donors grid ── */
+    .donors-area {}
+
+    .donors-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--gap-md);
+      flex-wrap: wrap;
+      gap: var(--gap-sm);
+    }
+
+    .donors-toolbar .count {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .donors-toolbar .sort-select {
+      font-size: 0.82rem;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--white);
+      color: var(--ink);
+      cursor: pointer;
+      font-family: var(--font-main);
+      outline: none;
+    }
+
+    /* Donors grid */
+    .donors-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--gap-md);
+    }
+
+    /* Donor card */
+    .donor-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: var(--gap-lg);
+      transition: box-shadow 0.2s, transform 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .donor-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .donor-card.available::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--green);
+    }
+
+    .donor-card.unavailable::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--border);
+    }
+
+    .donor-card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--gap-md);
+      margin-bottom: var(--gap-md);
+    }
+
+    .donor-avatar {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: var(--red);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .donor-info { flex: 1; }
+    .donor-name { font-weight: 700; font-size: 0.95rem; margin-bottom: 2px; }
+    .donor-city { font-size: 0.78rem; color: var(--muted); }
+
+    .donor-blood {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--red);
+      background: var(--red-light);
+      border: 1px solid var(--red-border);
+      border-radius: var(--radius-sm);
+      padding: 4px 8px;
+      flex-shrink: 0;
+    }
+
+    .donor-stats {
+      display: flex;
+      gap: var(--gap-md);
+      margin-bottom: var(--gap-md);
+    }
+
+    .donor-stat {
+      text-align: center;
+      flex: 1;
+      padding: var(--gap-sm);
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+    }
+
+    .donor-stat .ds-val { font-size: 1rem; font-weight: 700; color: var(--ink); }
+    .donor-stat .ds-lbl { font-size: 0.68rem; color: var(--muted); }
+
+    .donor-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: var(--gap-md);
+    }
+
+    .donor-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .donor-tag.avail  { background: var(--green-light);  border-color: var(--green); color: var(--green); }
+    .donor-tag.unavail{ background: var(--border);        color: var(--muted); }
+
+    .donor-action {
+      width: 100%;
+    }
+
+    /* Pagination */
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--gap-sm);
+      margin-top: var(--gap-xl);
+    }
+
+    .page-btn {
+      width: 34px; height: 34px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--white);
+      cursor: pointer;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      font-family: var(--font-main);
+    }
+
+    .page-btn:hover   { border-color: var(--red); color: var(--red); }
+    .page-btn.current { background: var(--red); border-color: var(--red); color: #fff; }
+    .page-btn:disabled{ opacity: 0.4; cursor: not-allowed; }
+
+    /* Contact modal */
+    .contact-modal-body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-md);
+    }
+
+    .contact-field {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .contact-field:last-child { border-bottom: none; }
+    .contact-field .cf-label { color: var(--muted); }
+    .contact-field .cf-value { font-weight: 600; }
+
+    /* Loading */
+    #pageLoading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 60vh;
+      flex-direction: column;
+      gap: var(--gap-md);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .page-wrap { grid-template-columns: 1fr; }
+      .filter-sidebar { position: static; }
+      .donors-grid { grid-template-columns: 1fr 1fr; }
+      .page-hero { padding: var(--gap-lg); }
+      .page-wrap { padding: var(--gap-lg); }
+    }
+
+    @media (max-width: 560px) {
+      .donors-grid { grid-template-columns: 1fr; }
+      .hero-stats  { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── NAVBAR ────────────────────────────────────────────── -->
+  <nav class="navbar">
+    <a href="../index.html" class="navbar-brand">
+      <div class="brand-icon">🩸</div>
+      Life<span>Save</span>
+    </a>
+    <ul class="navbar-links">
+      <li><a href="../pages/request.html">Request Blood</a></li>
+      <li><a href="../pages/nearest-banks.html">Find Banks</a></li>
+    </ul>
+    <div class="navbar-right">
+      <span id="userChip" class="user-chip" style="display:none;"></span>
+      <a href="../index.html" id="loginLink" class="btn btn-outline btn-sm">Login</a>
+      <button id="logoutBtn" class="btn btn-ghost btn-sm" style="display:none;">Logout</button>
+    </div>
+  </nav>
+
+  <!-- ── PAGE HERO ─────────────────────────────────────────── -->
+  <div class="page-hero">
+    <div class="page-hero-inner">
+      <div>
+        <h1>🧑 Find Blood Donors</h1>
+        <p>Browse available donors by blood group, city, and availability.</p>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="stat-num" id="totalDonors">—</div>
+          <div class="stat-lbl">Registered Donors</div>
+        </div>
+        <div class="hero-stat">
+          <div class="stat-num" id="availableDonors">—</div>
+          <div class="stat-lbl">Available Now</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div id="pageLoading">
+    <div class="spinner"></div>
+    <p class="text-muted">Loading donors…</p>
+  </div>
+
+  <!-- ── MAIN CONTENT ───────────────────────────────────────── -->
+  <div class="page-wrap" id="mainContent" style="display:none;">
+
+    <!-- ── FILTER SIDEBAR ──────────────────────────────────── -->
+    <aside class="filter-sidebar">
+      <div class="filter-title">🔍 Filter Donors</div>
+
+      <!-- Blood group -->
+      <div class="filter-section">
+        <span class="filter-label">Blood Group</span>
+        <div class="bg-filter-grid">
+          <button class="bg-filter-btn active" data-group="" onclick="setGroupFilter(this,'')">All</button>
+          <button class="bg-filter-btn" data-group="A+"  onclick="setGroupFilter(this,'A+')">A+</button>
+          <button class="bg-filter-btn" data-group="A-"  onclick="setGroupFilter(this,'A-')">A-</button>
+          <button class="bg-filter-btn" data-group="B+"  onclick="setGroupFilter(this,'B+')">B+</button>
+          <button class="bg-filter-btn" data-group="B-"  onclick="setGroupFilter(this,'B-')">B-</button>
+          <button class="bg-filter-btn" data-group="O+"  onclick="setGroupFilter(this,'O+')">O+</button>
+          <button class="bg-filter-btn" data-group="O-"  onclick="setGroupFilter(this,'O-')">O-</button>
+          <button class="bg-filter-btn" data-group="AB+" onclick="setGroupFilter(this,'AB+')">AB+</button>
+          <button class="bg-filter-btn" data-group="AB-" onclick="setGroupFilter(this,'AB-')">AB-</button>
+        </div>
+      </div>
+
+      <!-- Availability -->
+      <div class="filter-section">
+        <span class="filter-label">Availability</span>
+        <div style="display:flex; flex-direction:column; gap:var(--gap-sm);">
+          <label style="font-size:0.85rem; display:flex; align-items:center; gap:var(--gap-sm); cursor:pointer;">
+            <input type="radio" name="avail" value="" checked onchange="setAvailFilter('')" />
+            All donors
+          </label>
+          <label style="font-size:0.85rem; display:flex; align-items:center; gap:var(--gap-sm); cursor:pointer;">
+            <input type="radio" name="avail" value="yes" onchange="setAvailFilter('yes')" />
+            Available now
+          </label>
+        </div>
+      </div>
+
+      <!-- City search -->
+      <div class="filter-section">
+        <span class="filter-label">City</span>
+        <input
+          type="text"
+          id="cityFilter"
+          class="form-input"
+          placeholder="e.g. Hyderabad"
+          oninput="setCityFilter(this.value)"
+          style="font-size:0.85rem;"
+        />
+      </div>
+
+      <!-- Gender -->
+      <div class="filter-section">
+        <span class="filter-label">Gender</span>
+        <select id="genderFilter" class="form-select" style="font-size:0.85rem;"
+          onchange="setGenderFilter(this.value)">
+          <option value="">All</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <button class="btn btn-ghost btn-sm btn-full" onclick="resetFilters()">
+        ↺ Reset Filters
+      </button>
+    </aside>
+
+    <!-- ── DONORS AREA ──────────────────────────────────────── -->
+    <div class="donors-area">
+
+      <div class="donors-toolbar">
+        <span class="count" id="donorCount">Loading…</span>
+        <select class="sort-select" id="sortSelect" onchange="applySort()">
+          <option value="recent">Most Recent</option>
+          <option value="name">Name A–Z</option>
+          <option value="available">Available First</option>
+        </select>
+      </div>
+
+      <div class="donors-grid" id="donorsGrid">
+        <!-- Built by JS -->
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination" id="pagination"></div>
+
+    </div>
+  </div>
+
+
+  <!-- ══ CONTACT DONOR MODAL ══ -->
+  <div class="modal-overlay" id="contactModal">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-header">
+        <h3>🧑 Donor Details</h3>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div id="contactModalBody" class="contact-modal-body"></div>
+      <div style="margin-top:var(--gap-lg); display:flex; gap:var(--gap-md);">
+        <a href="../pages/request.html" class="btn btn-primary btn-full">🚑 Submit Blood Request</a>
+        <button class="btn btn-ghost" onclick="closeModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="donor-page.js"></script>
+</body>
+</html>
